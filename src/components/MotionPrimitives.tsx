@@ -308,25 +308,27 @@ export const ZoomReveal = ({
       : "inset(0% 0% 0% 0% round 12px)";
 
   return (
-    <motion.div
-      className={`zoom-reveal-wrap ${className}`}
-      initial={{
-        scale: initialScale,
-        clipPath: initialClip,
-        opacity: 0.55,
-        filter: grayscaleTransition ? "grayscale(1) contrast(1.06)" : "none",
-      }}
-      whileInView={{
-        scale: 1,
-        clipPath: finalClip,
-        opacity: 1,
-        filter: grayscaleTransition ? "grayscale(0) contrast(1)" : "none",
-      }}
-      viewport={{ once: true, amount: 0.16 }}
-      transition={{ duration: 1.08, delay, ease: EDITORIAL_EASE }}
-    >
-      {children}
-    </motion.div>
+    <div className={`zoom-reveal-wrap ${className}`}>
+      <motion.div
+        className="zoom-reveal-inner"
+        initial={{
+          scale: initialScale,
+          clipPath: initialClip,
+          opacity: 0.55,
+          filter: grayscaleTransition ? "grayscale(1) contrast(1.06)" : "none",
+        }}
+        whileInView={{
+          scale: 1,
+          clipPath: finalClip,
+          opacity: 1,
+          filter: grayscaleTransition ? "grayscale(0) contrast(1)" : "none",
+        }}
+        viewport={{ once: true, amount: 0.16 }}
+        transition={{ duration: 1.08, delay, ease: EDITORIAL_EASE }}
+      >
+        {children}
+      </motion.div>
+    </div>
   );
 };
 

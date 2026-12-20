@@ -1,4 +1,5 @@
-import { ArrowUp, ArrowUpRight, Rss } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Eye, Rss, Sparkles } from "lucide-react";
+import { usePortfolioPreferences } from "@/motion";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { email, socialLinks } from "@/components/data/data";
 import { smoothScrollTo } from "@/lib/motion";
@@ -14,6 +15,8 @@ const footerSections = [
 ];
 
 const Footer = () => {
+  const { simpleView, toggleSimpleView, reduceMotion, toggleReduceMotion } =
+    usePortfolioPreferences();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -84,6 +87,28 @@ const Footer = () => {
         <div className="footer-bottom-row">
           <span>© 2026 SAI MOHITH KAPPALA · ALL RIGHTS RESERVED</span>
           <div className="footer-bottom-actions">
+            <div className="footer-pref-group" role="group" aria-label="Display preferences">
+              <button
+                type="button"
+                className={`footer-pref-btn ${simpleView ? "is-active" : ""}`}
+                onClick={toggleSimpleView}
+                aria-pressed={simpleView}
+                title="Toggle simple view (disables interactive overlays and mini-games)"
+              >
+                <Eye size={12} aria-hidden="true" />
+                <span>{simpleView ? "Simple view: On" : "Simple view"}</span>
+              </button>
+              <button
+                type="button"
+                className={`footer-pref-btn ${reduceMotion ? "is-active" : ""}`}
+                onClick={toggleReduceMotion}
+                aria-pressed={reduceMotion}
+                title="Toggle reduced motion across all sections"
+              >
+                <Sparkles size={12} aria-hidden="true" />
+                <span>{reduceMotion ? "Reduced motion: On" : "Reduce motion"}</span>
+              </button>
+            </div>
             <a
               href="#home"
               onClick={(e) => {

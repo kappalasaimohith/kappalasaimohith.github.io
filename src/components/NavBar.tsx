@@ -16,6 +16,7 @@ import {
   Terminal,
   X,
 } from "lucide-react";
+import { NavViewMenu } from "./NavViewMenu";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "@/components/useTheme";
 import { usePortfolioPreferences } from "@/motion";
@@ -203,24 +204,6 @@ const NavBar = ({ onOpenCommand, onOpenTerminal }: NavBarProps) => {
           </nav>
 
           <div className="header-actions">
-            {!simpleView && (
-              <button
-                type="button"
-                className="cmd-trigger"
-                onClick={() =>
-                  onOpenTerminal
-                    ? onOpenTerminal()
-                    : window.dispatchEvent(new CustomEvent("sm-open-terminal"))
-                }
-                aria-label="Open global interactive terminal (Backtick key)"
-                title="Open terminal (`)"
-                data-cursor="SHELL"
-              >
-                <Terminal size={13} aria-hidden="true" />
-                <span>`</span>
-              </button>
-            )}
-
             {onOpenCommand && (
               <button
                 type="button"
@@ -234,29 +217,7 @@ const NavBar = ({ onOpenCommand, onOpenTerminal }: NavBarProps) => {
               </button>
             )}
 
-            <button
-              type="button"
-              className={`header-pref-btn ${simpleView ? "is-active" : ""}`}
-              onClick={toggleSimpleView}
-              aria-pressed={simpleView}
-              aria-label={simpleView ? "Exit simple view" : "Enable simple view without games or terminal overlays"}
-              title="Simple view (disables games & overlays)"
-            >
-              <Eye size={13} aria-hidden="true" />
-              <span className="header-pref-label">SIMPLE VIEW</span>
-            </button>
-
-            <button
-              type="button"
-              className={`header-pref-btn ${reduceMotion ? "is-active" : ""}`}
-              onClick={toggleReduceMotion}
-              aria-pressed={reduceMotion}
-              aria-label={reduceMotion ? "Disable reduced motion" : "Reduce motion animations"}
-              title="Toggle Reduce motion"
-            >
-              <Sparkles size={13} aria-hidden="true" />
-              <span className="header-pref-label">{reduceMotion ? "REDUCED" : "MOTION"}</span>
-            </button>
+            <NavViewMenu onOpenTerminal={onOpenTerminal} />
 
             <button
               type="button"

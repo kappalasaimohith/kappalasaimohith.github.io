@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   Command,
   Expand,
+  Eye,
   Github,
   Linkedin,
   Mail,
@@ -91,7 +92,7 @@ const Hero = ({ onOpenCommand, onOpenTerminal }: HeroProps) => {
   const enginePromiseRef = useRef<Promise<typeof import("@/lib/terminalEngine")> | null>(null);
 
   const reduceMotion = useReducedMotion();
-  const { simpleView } = usePortfolioPreferences();
+  const { simpleView, toggleSimpleView } = usePortfolioPreferences();
   const isCompactViewport =
     typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
   const { theme, toggleTheme, setThemeMode } = useTheme();
@@ -492,24 +493,42 @@ const Hero = ({ onOpenCommand, onOpenTerminal }: HeroProps) => {
                   <Terminal size={12} aria-hidden="true" />
                   <span>SAI / WORKSPACE.SH</span>
                 </div>
-                {!simpleView ? (
+                <div className="console-header-actions">
                   <button
                     type="button"
-                    className="console-expand-btn"
-                    onClick={() =>
-                      onOpenTerminal
-                        ? onOpenTerminal()
-                        : window.dispatchEvent(new CustomEvent("sm-open-terminal"))
+                    className={`console-simple-btn ${simpleView ? "is-active" : ""}`}
+                    onClick={toggleSimpleView}
+                    aria-pressed={simpleView}
+                    title={
+                      simpleView
+                        ? "Exit simple view and restore interactive shell & mini-games"
+                        : "Enable simple view without interactive overlays"
                     }
-                    title="Open fullscreen global terminal (`)"
-                    aria-label="Open global terminal overlay"
+                    aria-label={simpleView ? "Exit simple view" : "Enable simple view"}
                   >
-                    <Expand size={11} aria-hidden="true" />
-                    <span>EXPAND (`)</span>
+                    <Eye size={11} aria-hidden="true" />
+                    <span>{simpleView ? "SIMPLE ON" : "SIMPLE"}</span>
                   </button>
-                ) : (
-                  <span className="console-badge">PROFILE OVERVIEW</span>
-                )}
+
+                  {!simpleView ? (
+                    <button
+                      type="button"
+                      className="console-expand-btn"
+                      onClick={() =>
+                        onOpenTerminal
+                          ? onOpenTerminal()
+                          : window.dispatchEvent(new CustomEvent("sm-open-terminal"))
+                      }
+                      title="Open fullscreen global terminal (`)"
+                      aria-label="Open global terminal overlay"
+                    >
+                      <Expand size={11} aria-hidden="true" />
+                      <span>EXPAND (`)</span>
+                    </button>
+                  ) : (
+                    <span className="console-badge">PROFILE OVERVIEW</span>
+                  )}
+                </div>
               </div>
 
               <div className="console-specs">
