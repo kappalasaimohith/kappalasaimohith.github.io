@@ -3532,58 +3532,7 @@ a {
   }
 }
 
-/* Footer */
-.site-footer {
-  border-top: 1px solid var(--border-subtle);
-  background: var(--bg-primary);
-  padding: 26px 0;
-}
-
-.site-footer-inner {
-  width: min(var(--container-max), 100%);
-  margin: 0 auto;
-  padding: 0 var(--gutter);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--text-muted);
-}
-
-.footer-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.footer-monogram {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 15px;
-  color: var(--text-primary);
-}
-
-.footer-meta {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.footer-top-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-primary);
-  transition: color 180ms ease;
-}
-
-.footer-top-link:hover {
-  color: var(--accent);
-}
+/* Footer layout & colophon rules are consolidated in src/styles/transformation.css */
 
 /* ==========================================================================
    CASE STUDY DETAIL & 404 PAGES

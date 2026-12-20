@@ -12,7 +12,7 @@ import {
   Linkedin,
   Twitter,
 } from "lucide-react";
-import { FaGithub, FaLinkedin, FaTwitter} from 'react-icons/fa';
+import { FaGithub, FaLinkedin, FaTwitter } from 'react-icons/fa';
 import type { TerminalLine } from "../ubuntu/TerminalMockup";
 import { SiSignal } from "react-icons/si";
 export const personalInfo = {
@@ -47,13 +47,13 @@ export const timeline = [
   {
     year: "Jul 2026 – Present",
     icon: Briefcase,
-    title: "Assistant System Engineer @ Tata Consultancy Services",
-    role: "IT Support Engineer",
-    desc: "Maintaining and optimizing IT infrastructure, providing technical support, and ensuring system security.",
+    title: "ASE @ Tata Consultancy Services",
+    role: "Windows Administrator",
+    desc: "Working on Windows administration and IT infrastructure support.",
     points: [
-      "Managing and optimizing IT infrastructure for improved performance",
-      "Providing technical support and troubleshooting for end-users",
-      "Implementing security measures to protect systems and data",
+      "Administering Windows Server environments, managing user accounts, permissions, and access controls through Active Directory",
+      "Monitoring server performance, troubleshooting infrastructure issues, and providing technical support",
+      "Performing routine system maintenance, security patching, Windows updates, and incident management"
     ],
   }
   ,
@@ -113,7 +113,7 @@ export const skills = [
   { name: "SQL", category: "Databases", color: "hsl(210, 50%, 50%)" },
   { name: "Schema Design", category: "Databases", color: "hsl(50, 70%, 50%)" },
   { name: "Gemini API", category: "AI & Intelligent Systems", color: "hsl(280, 100%, 50%)" },
-  { name: "Deepseek API", category: "AI & Intelligent Systems", color: "hsl(140, 100%, 50%)"},
+  { name: "Deepseek API", category: "AI & Intelligent Systems", color: "hsl(140, 100%, 50%)" },
   { name: "Ollama / Local LLMs", category: "AI & Intelligent Systems", color: "hsl(340, 100%, 50%)" },
   { name: "AI Automation", category: "AI & Intelligent Systems", color: "hsl(30, 100%, 50%)" },
   { name: "Lead Extraction (Apify)", category: "AI & Intelligent Systems", color: "hsl(260, 100%, 50%)" },

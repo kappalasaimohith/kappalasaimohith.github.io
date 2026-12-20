@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import { EDITORIAL_EASE } from "@/lib/motion";
+import { pickSpring, useReducedMotion } from "@/motion";
 import { usePortfolioEnvironment } from "@/integrations/ubuntu/usePortfolioEnvironment";
 
 /**
@@ -30,13 +30,14 @@ const UbuntuCircleMark = () => (
 
 /**
  * Active UI Environment Switcher anchored at the right-bottom of the Footer.
- * Launches the Ubuntu Desktop UI (`src/ubuntu/`) with a smooth View Transitions crossfade.
+ * Launches the Ubuntu Desktop UI (`src/ubuntu/`) with a smooth transition.
  */
 const UbuntuSwitchButton = () => {
   const [hovered, setHovered] = useState(false);
   const tooltipId = useId();
   const reduceMotion = useReducedMotion();
   const { switchEnvironment } = usePortfolioEnvironment();
+  const snappy = pickSpring("snappy", reduceMotion);
 
   return (
     <div
@@ -46,10 +47,13 @@ const UbuntuSwitchButton = () => {
       onFocus={() => setHovered(true)}
       onBlur={() => setHovered(false)}
     >
-      <button
+      <motion.button
         type="button"
         className="ubuntu-switch-btn is-footer"
         aria-describedby={tooltipId}
+        whileHover={reduceMotion ? undefined : { y: -1.5, scale: 1.015 }}
+        whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+        transition={snappy}
         onClick={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
           switchEnvironment("ubuntu", {
@@ -57,7 +61,6 @@ const UbuntuSwitchButton = () => {
             y: rect.top + rect.height / 2,
           });
         }}
-        data-magnetic="0.18"
         data-cursor="UBUNTU"
       >
         <span className="ubuntu-switch-icon">
@@ -68,7 +71,7 @@ const UbuntuSwitchButton = () => {
           <span>OS</span>
           <ArrowUpRight size={10} aria-hidden="true" />
         </span>
-      </button>
+      </motion.button>
 
       <AnimatePresence>
         {hovered && (
@@ -76,10 +79,11 @@ const UbuntuSwitchButton = () => {
             id={tooltipId}
             role="tooltip"
             className="ubuntu-tooltip is-footer"
-            initial={reduceMotion ? false : { opacity: 0, y: 6, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.97 }}
-            transition={{ duration: 0.18, ease: EDITORIAL_EASE }}
+            style={{ transformOrigin: "bottom right" }}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.95 }}
+            animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.96 }}
+            transition={snappy}
           >
             <span className="ubuntu-tooltip-dot" aria-hidden="true" />
             <div>

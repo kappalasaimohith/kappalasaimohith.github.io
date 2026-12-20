@@ -6,11 +6,8 @@ import path from "path";
 
 const siteOrigin = "https://kappalasaimohith.vercel.app";
 
-const blogSitemapPlugin = (): Plugin => ({
-  name: "blog-sitemap",
-  apply: "build",
-  async closeBundle() {
-    const postsDir = path.resolve(process.cwd(), "src/content/blog");
+async function generateFeedAssets() {
+  const postsDir = path.resolve(process.cwd(), "src/content/blog");
     const [existingSitemap, articleFiles] = await Promise.all([
       readFile(path.resolve(process.cwd(), "public/sitemap.xml"), "utf8"),
       readdir(postsDir),
@@ -54,6 +51,34 @@ const blogSitemapPlugin = (): Plugin => ({
 
     const rss = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>Sai Mohith Kappala — Engineering Journal</title>\n    <link>${siteOrigin}/blog</link>\n    <description>Architecture notes, interview learnings, and full-stack engineering reflections.</description>\n    <language>en-us</language>\n${rssItems}\n  </channel>\n</rss>\n`;
 
+  return { sitemap, rss };
+}
+
+const blogSitemapPlugin = (): Plugin => ({
+  name: "blog-sitemap",
+  configureServer(server) {
+    server.middlewares.use(async (req, res, next) => {
+      if (req.url === "/rss.xml" || req.url === "/sitemap.xml") {
+        try {
+          const { sitemap, rss } = await generateFeedAssets();
+          const isRss = req.url === "/rss.xml";
+          res.statusCode = 200;
+          res.setHeader(
+            "Content-Type",
+            isRss ? "application/rss+xml; charset=utf-8" : "application/xml; charset=utf-8",
+          );
+          res.end(isRss ? rss : sitemap);
+          return;
+        } catch {
+          next();
+          return;
+        }
+      }
+      next();
+    });
+  },
+  async closeBundle() {
+    const { sitemap, rss } = await generateFeedAssets();
     await Promise.all([
       writeFile(path.resolve(process.cwd(), "dist/sitemap.xml"), sitemap, "utf8"),
       writeFile(path.resolve(process.cwd(), "dist/rss.xml"), rss, "utf8"),
