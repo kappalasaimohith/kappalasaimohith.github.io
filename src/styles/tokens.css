@@ -1,0 +1,145 @@
+/* ==========================================================================
+   DESIGN TOKENS — OBSIDIAN ATELIER (DARK) & WARM IVORY PRINT (LIGHT)
+   Unified token architecture for typography, color, elevation, atmosphere,
+   spacing, responsive layout, and kinetic choreography.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Typography */
+  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-editorial: "Instrument Serif", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Surfaces (Dark — Obsidian Atelier) */
+  --bg-primary: #090a0c;
+  --bg-secondary: #0f1115;
+  --bg-elevated: #14171d;
+  --bg-surface: #1b1f27;
+  --bg-header: rgba(9, 10, 12, 0.78);
+  --bg-overlay: rgba(9, 10, 12, 0.90);
+  --bg-terminal: #0c0e12;
+  --bg-glass: rgba(20, 23, 29, 0.65);
+
+  /* Ink & Borders */
+  --text-primary: #f3f2ec;
+  --text-secondary: #b9bdb3;
+  --text-muted: #8b9086;
+  --border-subtle: rgba(243, 242, 236, 0.085);
+  --border-medium: rgba(243, 242, 236, 0.16);
+  --border-strong: rgba(243, 242, 236, 0.28);
+
+  /* Signal Accents */
+  --accent: #c4f452;
+  --accent-soft: rgba(196, 244, 82, 0.12);
+  --accent-glow: rgba(196, 244, 82, 0.22);
+  --accent-border: rgba(196, 244, 82, 0.36);
+  --accent-ink: #090a0c;
+  --signal: #ea6c44;
+  --signal-soft: rgba(234, 108, 68, 0.14);
+
+  /* Syntax Tokens */
+  --blog-code-bg: #111419;
+  --blog-code-text: #e8ebe4;
+  --blog-code-muted: #92998e;
+  --blog-code-keyword: #c4f452;
+  --blog-code-string: #edaa84;
+  --blog-code-title: #91c9ef;
+  --blog-code-number: #d7b5ee;
+
+  /* Grid, Shadows & Atmosphere */
+  --grid-line: rgba(243, 242, 236, 0.045);
+  --ambient-radial: radial-gradient(58% 48% at 76% 18%, rgba(196, 244, 82, 0.095), transparent 72%);
+  --ambient-warm: radial-gradient(46% 42% at 14% 84%, rgba(234, 108, 68, 0.075), transparent 70%);
+  --shadow-canvas: 0 36px 100px -24px rgba(0, 0, 0, 0.72);
+  --shadow-card: 0 22px 54px -20px rgba(0, 0, 0, 0.50);
+  --shadow-float: 0 18px 42px -12px rgba(0, 0, 0, 0.62);
+  --grain-opacity: 0.036;
+
+  /* Motion Timing & Easing */
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+  --dur-fast: 180ms;
+  --dur-base: 340ms;
+  --dur-slow: 720ms;
+  --dur-cinematic: 960ms;
+
+  /* Radius & Spacing Scale */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+
+  /* Layout & Z-Layers */
+  --container-max: 1400px;
+  --gutter: clamp(20px, 4vw, 64px);
+  --header-height: 74px;
+  --z-header: 80;
+  --z-drawer: 85;
+  --z-grain: 95;
+  --z-rail: 120;
+  --z-curtain: 140;
+  --z-modal: 150;
+  --z-cursor: 170;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces (Light — Warm Ivory Print) */
+  --bg-primary: #f4f1e8;
+  --bg-secondary: #eae4d6;
+  --bg-elevated: #faf8f2;
+  --bg-surface: #ffffff;
+  --bg-header: rgba(244, 241, 232, 0.84);
+  --bg-overlay: rgba(244, 241, 232, 0.94);
+  --bg-terminal: #14171c;
+  --bg-glass: rgba(250, 248, 242, 0.78);
+
+  /* Ink & Borders */
+  --text-primary: #141713;
+  --text-secondary: #3e433a;
+  --text-muted: #585d54;
+  --border-subtle: rgba(20, 23, 19, 0.10);
+  --border-medium: rgba(20, 23, 19, 0.18);
+  --border-strong: rgba(20, 23, 19, 0.32);
+
+  /* Signal Accents */
+  --accent: #1d5a3b;
+  --accent-soft: rgba(29, 90, 59, 0.10);
+  --accent-glow: rgba(29, 90, 59, 0.20);
+  --accent-border: rgba(29, 90, 59, 0.34);
+  --accent-ink: #faf8f2;
+  --signal: #b84a2c;
+  --signal-soft: rgba(184, 74, 44, 0.11);
+
+  /* Syntax Tokens */
+  --blog-code-bg: #181c1b;
+  --blog-code-text: #eff2eb;
+  --blog-code-muted: #a4aea3;
+  --blog-code-keyword: #c8ee8b;
+  --blog-code-string: #f0b593;
+  --blog-code-title: #a8d7ef;
+  --blog-code-number: #d8c0eb;
+
+  /* Grid, Shadows & Atmosphere */
+  --grid-line: rgba(20, 23, 19, 0.055);
+  --ambient-radial: radial-gradient(58% 48% at 76% 18%, rgba(29, 90, 59, 0.075), transparent 72%);
+  --ambient-warm: radial-gradient(46% 42% at 14% 84%, rgba(184, 74, 44, 0.06), transparent 70%);
+  --shadow-canvas: 0 32px 84px -28px rgba(28, 30, 22, 0.20);
+  --shadow-card: 0 20px 46px -22px rgba(28, 30, 22, 0.14);
+  --shadow-float: 0 18px 36px -14px rgba(28, 30, 22, 0.18);
+  --grain-opacity: 0.025;
+}

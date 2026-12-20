@@ -4,10 +4,14 @@ import plugin from "tailwindcss-animate";
 export default {
 	darkMode: ["class"],
 	content: [
-		"./pages/**/*.{ts,tsx}",
-		"./components/**/*.{ts,tsx}",
-		"./app/**/*.{ts,tsx}",
-		"./src/**/*.{ts,tsx}",
+		"./index.html",
+		"./src/App.tsx",
+		"./src/main.tsx",
+		"./src/components/**/*.{ts,tsx}",
+		"./src/pages/**/*.{ts,tsx}",
+		"./src/lib/**/*.{ts,tsx}",
+		"./src/integrations/**/*.{ts,tsx}",
+		"./src/ubuntu/**/*.{ts,tsx}",
 	],
 	prefix: "",
 	theme: {
@@ -116,13 +120,24 @@ export default {
 						opacity: '0',
 						transform: 'translateY(10px)'
 					}
+				},
+				'fade-up': {
+					'0%': {
+						opacity: '0',
+						transform: 'translateY(16px)'
+					},
+					'100%': {
+						opacity: '1',
+						transform: 'translateY(0)'
+					}
 				}
 			},
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
 				'accordion-up': 'accordion-up 0.2s ease-out',
 				'fade-in': 'fade-in 0.6s ease-out',
-				'fade-out': 'fade-out 0.6s ease-out'
+				'fade-out': 'fade-out 0.6s ease-out',
+				'fade-up': 'fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1)'
 			}
 		}
 	},

@@ -1,190 +1,336 @@
-import { about, technologies } from "./data/data";
-import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { ArrowUpRight, Award, Plus } from "lucide-react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { achievements, chessProfile, codingProfiles } from "@/components/data/data";
+import { ClipReveal, RuleDraw, SplitText, TextScramble, ZoomReveal } from "@/components/MotionPrimitives";
+import { EDITORIAL_EASE } from "@/lib/motion";
+import BrandMonogram from "@/components/BrandMonogram";
 
-export type CodeToken = {
-  text: string;
-  className: string;
-};
+gsap.registerPlugin(ScrollTrigger);
 
-export const useTypewriterTokens = (
-  tokens: CodeToken[],
-  speed: number = 20,
-  isActive: boolean = true
-) => {
-  const [displayed, setDisplayed] = useState<CodeToken[]>([]);
-  const [tokenIndex, setTokenIndex] = useState(0);
-  const [charIndex, setCharIndex] = useState(0);
-
-  useEffect(() => {
-    if (!isActive) {
-      setDisplayed([]);
-      setTokenIndex(0);
-      setCharIndex(0);
-      return;
-    }
-
-    if (tokenIndex >= tokens.length) return;
-
-    const currentToken = tokens[tokenIndex];
-
-    const timeout = setTimeout(() => {
-      const nextChar = currentToken.text[charIndex];
-
-      setDisplayed((prev) => {
-        const updated = [...prev];
-        if (!updated[tokenIndex]) {
-          updated[tokenIndex] = {
-            text: nextChar,
-            className: currentToken.className,
-          };
-        } else {
-          updated[tokenIndex] = {
-            ...updated[tokenIndex],
-            text: updated[tokenIndex].text + nextChar,
-          };
-        }
-        return updated;
-      });
-
-      if (charIndex + 1 < currentToken.text.length) {
-        setCharIndex((prev) => prev + 1);
-      } else {
-        setTokenIndex((prev) => prev + 1);
-        setCharIndex(0);
-      }
-    }, speed);
-
-    return () => clearTimeout(timeout);
-  }, [charIndex, tokenIndex, tokens, speed, isActive]);
-
-  return displayed;
-};
-
-const CODE_TOKENS: CodeToken[] = [
-  { text: "const ", className: "text-purple-400" },
-  { text: "person ", className: "text-yellow-400" },
-  { text: "= ", className: "text-slate-light" },
-  { text: "{\n", className: "text-purple-400" },
-  { text: "  name: ", className: "text-slate-light" },
-  { text: '"Sai Mohith"', className: "text-green-400" },
-  { text: ",\n", className: "text-slate-light" },
-  { text: "  role: ", className: "text-slate-light" },
-  { text: '"Full Stack Developer"', className: "text-green-400" },
-  { text: ",\n", className: "text-slate-light" },
-  { text: "  passion: ", className: "text-slate-light" },
-  { text: '"Building scalable web apps"', className: "text-green-400" },
-  { text: ",\n", className: "text-slate-light" },
-  { text: "  status: ", className: "text-slate-light" },
-  { text: '"Open to work"', className: "text-green-400" },
-  { text: ",\n", className: "text-slate-light" },
-  { text: "};\n\n", className: "text-purple-400" },
-  { text: "// Always learning", className: "text-slate/50" },
+const craftPillars = [
+  {
+    id: "01",
+    title: "Think from the system boundary backward",
+    subtitle: "Backend architecture, isolation, and failure modes first",
+    detail:
+      "Before polishing pixels, I ask where trust boundaries sit—whether that means spinning up isolated Docker containers for code execution or locking down queries with PostgreSQL Row Level Security.",
+  },
+  {
+    id: "02",
+    title: "Own the full stack end-to-end",
+    subtitle: "Connecting React & TypeScript UX to reliable APIs",
+    detail:
+      "I enjoy seeing how every piece fits together: designing PostgreSQL or MongoDB schemas, writing clean Node.js or Django endpoints, and shaping responsive interfaces that stay fast under real data.",
+  },
+  {
+    id: "03",
+    title: "Practical AI & local model orchestration",
+    subtitle: "From Gemini & DeepSeek APIs to local LLaMA 3.2B via Ollama",
+    detail:
+      "At Suproc I migrated lead scoring inference from OpenAI API to a local LLaMA 3.2B model (Ollama), and in Visitor Management System I paired the Gemini API with strict PostgreSQL RLS command validation.",
+  },
+  {
+    id: "04",
+    title: "Stay sharp through 700+ algorithmic problems & chess",
+    subtitle: "LeetCode (Max 1828), Codeforces (Max 1173), and Linux tooling",
+    detail:
+      "Solving 700+ problems across LeetCode and Codeforces alongside exploring Linux, C++, CMake, and chess keeps my debugging instincts calm, methodical, and grounded in fundamentals.",
+  },
 ];
 
 const About = () => {
-  const terminalRef = useRef<HTMLDivElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
-  const typedTokens = useTypewriterTokens(CODE_TOKENS, 15, isVisible);
-  const hasTyped = useRef(false);
+  const [activePillar, setActivePillar] = useState<string>("01");
+  const [chessRatings, setChessRatings] = useState(chessProfile.ratings);
+  const sectionRef = useRef<HTMLElement>(null);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    if (!terminalRef.current) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            if (!hasTyped.current) {
-              setIsVisible(true);
-            }
-          } else {
-            setIsVisible(false);
-          }
-        });
-      },
-      { threshold: 0.5 }
-    );
-
-    observer.observe(terminalRef.current);
-
-    return () => observer.disconnect();
+    const controller = new AbortController();
+    fetch(`https://api.chess.com/pub/player/${chessProfile.username.toLowerCase()}/stats`, {
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        setChessRatings((prev) => ({
+          rapid: data.chess_rapid?.last?.rating ?? prev.rapid,
+          rapidBest: data.chess_rapid?.best?.rating ?? prev.rapidBest,
+          blitz: data.chess_blitz?.last?.rating ?? prev.blitz,
+          bullet: data.chess_bullet?.last?.rating ?? prev.bullet,
+          daily: data.chess_daily?.last?.rating ?? prev.daily,
+          tacticsBest: data.tactics?.highest?.rating ?? prev.tacticsBest,
+        }));
+      })
+      .catch(() => {
+        // Silently keep verified fallback snapshot
+      });
+    return () => controller.abort();
   }, []);
 
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start 75%", "end 65%"],
+  });
+  const spineProgress = useTransform(scrollYProgress, [0, 1], [0.1, 1]);
+
+  // Split-panel scroll convergence (reversible in both scroll directions)
+  useEffect(() => {
+    if (reduceMotion) return;
+    const mm = gsap.matchMedia();
+
+    mm.add("(min-width: 901px) and (prefers-reduced-motion: no-preference)", () => {
+      const grid = sectionRef.current?.querySelector<HTMLElement>(".about-editorial-grid");
+      if (!grid) return;
+
+      gsap.fromTo(
+        ".dossier-card",
+        { x: -34, rotateY: 8, transformPerspective: 1100 },
+        {
+          x: 0,
+          rotateY: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: grid,
+            start: "top 88%",
+            end: "top 34%",
+            scrub: 1,
+          },
+        },
+      );
+
+      gsap.fromTo(
+        ".about-narrative-col",
+        { x: 30, opacity: 0.45 },
+        {
+          x: 0,
+          opacity: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: grid,
+            start: "top 88%",
+            end: "top 34%",
+            scrub: 1,
+          },
+        },
+      );
+    });
+
+    return () => mm.revert();
+  }, [reduceMotion]);
+
   return (
-    <section id="about" className="py-20 bg-navy-dark overflow-hidden">
-      <div className="container mx-auto px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          <h2 className="section-heading mb-12 flex items-center">
-            <span className="text-highlight mr-2"></span>About Me
+    <section id="about" ref={sectionRef} className="about-section">
+      <div className="section-shell">
+        <div className="section-kicker-row">
+          <TextScramble text="02 / ABOUT SAI MOHITH" className="section-kicker" />
+          <RuleDraw />
+          <span className="section-meta-tag">MINDSET · CREDENTIALS · CRAFT</span>
+        </div>
+
+        <div className="about-hero-row">
+          <h2 className="section-display-title">
+            <SplitText
+              text="Curious about systems."
+              mode="words"
+              onViewport
+              italicWords={["systems"]}
+              stagger={0.05}
+            />
+            <br />
+            <SplitText
+              text="Careful with craft."
+              mode="words"
+              onViewport
+              delay={0.18}
+              stagger={0.05}
+            />
           </h2>
-        </motion.div>
+        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-12">
-          <motion.div
-            className="md:col-span-3 text-slate-light text-lg leading-relaxed"
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-          >
-            {about[0].about_me.split("\n").map((paragraph, index) => (
-              <p key={index} className="mb-6">
-                {paragraph.trim()}
-              </p>
-            ))}
+        <div className="about-editorial-grid">
+          <aside className="about-dossier">
+            <div className="about-dossier-sticky">
+              <ZoomReveal mode="zoom-out">
+                <ClipReveal direction="center">
+                  <div className="dossier-card">
+                    <div className="dossier-progress-bar" aria-hidden="true">
+                      <motion.div
+                        className="dossier-progress-fill"
+                        style={reduceMotion ? undefined : { scaleX: spineProgress }}
+                      />
+                    </div>
+                    <div className="dossier-brand-row">
+                      <span className="dossier-label">PROFILE / SM-01</span>
+                      <BrandMonogram variant="mark" className="dossier-sm-mark" />
+                    </div>
+                    <p className="dossier-quote">
+                      Sai Mohith Kappala.
+                      <br />
+                      B.Tech CSE · Builder.
+                    </p>
+                    <dl className="dossier-facts">
+                      <div>
+                        <dt>DEGREE</dt>
+                        <dd>B.Tech in Computer Science · JNTUGV (2021–2025)</dd>
+                      </div>
+                      <div>
+                        <dt>ENGINEERING FOCUS</dt>
+                        <dd>Full-Stack, Backend Systems, Real-Time Web &amp; Local AI</dd>
+                      </div>
+                      <div>
+                        <dt>COMPETITIVE DSA</dt>
+                        <dd>700+ Problems · LeetCode 1828 · Codeforces 1173</dd>
+                      </div>
+                    </dl>
 
-            <p className="mb-4">
-              Here are a few technologies I have been working with recently:
-            </p>
-
-            <ul className="grid grid-cols-2 gap-2 mt-4 font-mono text-sm">
-              {technologies.map((tech, idx) => (
-                <li key={idx} className="flex items-center text-slate">
-                  <span className="text-highlight mr-2">▹</span>
-                  {tech}
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-
-          <motion.div
-            ref={terminalRef}
-            className="md:col-span-2 relative group"
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-          >
-            <div className="relative w-full aspect-square md:aspect-auto md:h-full max-h-[400px]">
-              <div className="absolute inset-0 border-2 border-highlight rounded-lg translate-x-4 translate-y-4 transition-transform duration-300 group-hover:translate-x-2 group-hover:translate-y-2" />
-
-              <div className="absolute inset-0 bg-navy-light rounded-lg overflow-hidden shadow-xl border border-slate/20 transition-transform duration-300 group-hover:-translate-x-1 group-hover:-translate-y-1">
-                <div className="bg-navy-dark px-4 py-2 border-b border-slate/20 flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-red-500" />
-                  <div className="w-3 h-3 rounded-full bg-yellow-500" />
-                  <div className="w-3 h-3 rounded-full bg-green-500" />
-                  <div className="ml-4 text-xs text-slate font-mono">
-                    sai_mohith_profile.ts
+                    <div className="dossier-profiles">
+                      {codingProfiles.map((prof) => (
+                        <a
+                          key={prof.label}
+                          href={prof.href}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="dossier-profile-pill"
+                          data-cursor="OPEN"
+                        >
+                          <span>{prof.label}</span>
+                          <small>{prof.stat}</small>
+                          <ArrowUpRight size={12} aria-hidden="true" />
+                        </a>
+                      ))}
+                      <a
+                        href={chessProfile.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="dossier-profile-pill"
+                        data-cursor="CHESS"
+                      >
+                        <span>Chess.com (@{chessProfile.username})</span>
+                        <small>
+                          Rapid {chessRatings.rapid} · Blitz {chessRatings.blitz}
+                        </small>
+                        <ArrowUpRight size={12} aria-hidden="true" />
+                      </a>
+                    </div>
                   </div>
-                </div>
+                </ClipReveal>
+              </ZoomReveal>
+            </div>
+          </aside>
 
-                <div className="p-6 font-mono text-sm whitespace-pre-wrap">
-                  {typedTokens.map((token, idx) => (
-                    <span key={idx} className={token.className}>
-                      {token.text}
-                    </span>
-                  ))}
-                  <span className="animate-pulse text-highlight">_</span>
-                </div>
+          <div className="about-narrative-col">
+            <motion.p
+              className="about-lead"
+              initial={reduceMotion ? false : { clipPath: "inset(0 0 100% 0)", y: 18 }}
+              whileInView={{ clipPath: "inset(0 0 0% 0)", y: 0 }}
+              viewport={{ once: true, amount: 0.35 }}
+              transition={{ duration: 0.85, ease: EDITORIAL_EASE }}
+            >
+              I like understanding what happens underneath the interface—how containers isolate
+              code, how database policies enforce trust, and how real-time state stays consistent
+              when networks fail.
+            </motion.p>
+
+            <motion.div
+              className="about-columns"
+              initial={reduceMotion ? false : { opacity: 0, x: 18 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.72, delay: 0.1, ease: EDITORIAL_EASE }}
+            >
+              <p>
+                As a Computer Science graduate from JNTUGV with internship experience across
+                automated AI pipelines at Suproc and recruitment software at GA Digital Solutions, my
+                work spans React and TypeScript interfaces, Node.js and Django backends, PostgreSQL
+                and MongoDB data models, WebSockets, and local LLaMA 3.2B inference via Ollama.
+              </p>
+              <p>
+                Outside product engineering, I’ve solved 700+ algorithmic challenges across LeetCode
+                and Codeforces, organized CRESENCE 2k24 for 80+ participants, explore Linux and shell
+                tooling, and play chess. Learning by building—and debugging to root cause—drives how
+                I grow.
+              </p>
+            </motion.div>
+
+            {/* Verified Achievements Strip */}
+            <div className="achievements-grid" aria-label="Verified achievements">
+              {achievements.map((item, idx) => (
+                <motion.article
+                  key={item.title}
+                  className="achievement-card"
+                  initial={reduceMotion ? false : { opacity: 0, y: 16, scale: 0.96 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.5, delay: idx * 0.08, ease: EDITORIAL_EASE }}
+                >
+                  <div className="achievement-top">
+                    <span className="achievement-kicker">{item.kicker}</span>
+                    <Award size={14} aria-hidden="true" />
+                  </div>
+                  <strong className="achievement-metric">{item.metric}</strong>
+                  <h3>{item.title}</h3>
+                  <p>{item.detail}</p>
+                </motion.article>
+              ))}
+            </div>
+
+            <div className="pillars-block">
+              <div className="pillars-header">
+                <span>ENGINEERING PRINCIPLES</span>
+                <span>04 PILLARS</span>
+              </div>
+
+              <div className="pillars-list">
+                {craftPillars.map((pillar, idx) => {
+                  const isOpen = activePillar === pillar.id;
+                  return (
+                    <motion.div
+                      key={pillar.id}
+                      className={`pillar-item ${isOpen ? "is-open" : ""}`}
+                      initial={reduceMotion ? false : { clipPath: "inset(0 100% 0 0)" }}
+                      whileInView={{ clipPath: "inset(0 0% 0 0)" }}
+                      viewport={{ once: true, amount: 0.3 }}
+                      transition={{ duration: 0.65, delay: idx * 0.06, ease: EDITORIAL_EASE }}
+                    >
+                      <button
+                        type="button"
+                        className="pillar-trigger"
+                        onClick={() => setActivePillar(isOpen ? "" : pillar.id)}
+                        aria-expanded={isOpen}
+                        data-cursor={isOpen ? "CLOSE" : "READ"}
+                      >
+                        <span className="pillar-num">{pillar.id}</span>
+                        <span className="pillar-titles">
+                          <strong>{pillar.title}</strong>
+                          <small>{pillar.subtitle}</small>
+                        </span>
+                        <span className="pillar-icon" aria-hidden="true">
+                          <Plus size={16} />
+                        </span>
+                      </button>
+
+                      <AnimatePresence initial={false}>
+                        {isOpen && (
+                          <motion.div
+                            className="pillar-body"
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
+                          >
+                            <p>{pillar.detail}</p>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </motion.div>
+                  );
+                })}
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

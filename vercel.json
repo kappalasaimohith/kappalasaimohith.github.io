@@ -6,5 +6,11 @@
       "gh-pages": false,
       "other-branch": false
     }
-  }
+  },
+  "rewrites": [
+    { "source": "/projects/:slug", "destination": "/index.html" },
+    { "source": "/blog", "destination": "/index.html" },
+    { "source": "/blog/:slug", "destination": "/index.html" },
+    { "source": "/((?!assets/|blog/|favicon\\.svg|logo\\.png|placeholder\\.svg|robots\\.txt|sitemap\\.xml|rss\\.xml|Sai_Mohith_Kappala_Resume\\.pdf).*)", "destination": "/index.html" }
+  ]
 }

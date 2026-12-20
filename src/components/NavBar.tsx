@@ -1,191 +1,330 @@
-import { useState, useEffect } from "react";
-import { Button } from "@/components/ui_components/button";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  ArrowUpRight,
+  Command,
+  Download,
+  Menu,
+  Moon,
+  Sun,
+  X,
+} from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useTheme } from "@/components/useTheme";
+import { smoothScrollTo } from "@/lib/motion";
+import BrandMonogram from "@/components/BrandMonogram";
 
-const menuItems = ["about", "experience", "projects", "skills", "contact"];
+const navItems = [
+  { id: "projects", index: "01", label: "Work", type: "section" as const },
+  { id: "about", index: "02", label: "About", type: "section" as const },
+  { id: "experience", index: "03", label: "Experience", type: "section" as const },
+  { id: "skills", index: "04", label: "Stack", type: "section" as const },
+  { id: "blog", index: "05", label: "Blog", type: "route" as const, to: "/blog" },
+  { id: "contact", index: "06", label: "Contact", type: "section" as const },
+];
 
-const NavBar = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [showResume, setShowResume] = useState(false);
+interface NavBarProps {
+  onOpenCommand?: () => void;
+}
+
+const NavBar = ({ onOpenCommand }: NavBarProps) => {
+  const [activeSection, setActiveSection] = useState("home");
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const isHome = location.pathname === "/";
+  const isBlog = location.pathname.startsWith("/blog");
+  const isProject = location.pathname.startsWith("/projects");
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+      if (
+        isHome &&
+        window.innerHeight + window.scrollY >=
+          document.documentElement.scrollHeight - 48
+      ) {
+        setActiveSection("contact");
+      }
     };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [isHome]);
 
   useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "auto";
+    if (isBlog) {
+      setActiveSection("blog");
+      return;
     }
-  }, [mobileMenuOpen]);
-
-  const scrollToSection = (sectionId: string) => {
-    const section = document.getElementById(sectionId);
-    if (section) {
-      const yOffset = -80;
-      const y =
-        section.getBoundingClientRect().top + window.pageYOffset + yOffset;
-      window.scrollTo({ top: y, behavior: "smooth" });
-      setMobileMenuOpen(false);
+    if (isProject) {
+      setActiveSection("projects");
+      return;
     }
-  };
+    if (!isHome) {
+      setActiveSection("");
+      return;
+    }
 
-  const handleResumeClick = () => {
-    setShowResume(true);
-    document.title = "My Resume";
-  };
+    const sectionIds = ["home", "projects", "about", "experience", "skills", "blog-preview", "contact"];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveSection(
+              entry.target.id === "blog-preview" ? "blog" : entry.target.id,
+            );
+          }
+        });
+      },
+      { rootMargin: "-36% 0px -50% 0px", threshold: 0 },
+    );
 
-  const closeResume = () => {
-    setShowResume(false);
-    document.title = "Kappala Sai Mohith";
+    sectionIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, [isHome, isBlog, isProject]);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileOpen]);
+
+  const handleSectionClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    e.preventDefault();
+    setMobileOpen(false);
+    if (!isHome) {
+      navigate("/", { state: { scrollTo: id } });
+      return;
+    }
+    smoothScrollTo(`#${id}`);
   };
 
   return (
     <>
-      <header
-        className={`fixed top-0 w-full z-50 transition-[background,padding] duration-300 ${
-          isScrolled
-            ? "bg-navy-dark backdrop-blur-md shadow-lg border-b border-highlight/10 py-3"
-            : "bg-navy-dark/0 py-6"
-        }`}
-      >
-        <div className="w-full px-8 md:container md:mx-auto md:px-6 flex items-center justify-between">
-          <span
-            className="text-highlight font-mono text-2xl md:text-xl font-semibold tracking-wide cursor-pointer"
-            onClick={() =>
-              window.scrollTo({ top: 0, behavior: "smooth" })
-            }
+      <header className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
+        <div className="site-header-inner">
+          <Link
+            to="/"
+            className="brand-mark"
+            onClick={(e) => {
+              if (isHome) {
+                e.preventDefault();
+                smoothScrollTo(0);
+              }
+            }}
+            data-cursor="HOME"
+            aria-label="Sai Mohith Kappala, return to top"
           >
-            &lt;SaiMohith /&gt;
-          </span>
+            <BrandMonogram variant="lockup" showDescriptor />
+          </Link>
 
-          <div className="hidden md:flex items-center space-x-6">
-            {menuItems.map((id, index) => (
+          <nav className="desktop-nav" aria-label="Primary navigation">
+            {navItems.map((item) => {
+              const isActive = activeSection === item.id;
+
+              if (item.type === "route") {
+                return (
+                  <Link
+                    key={item.id}
+                    to={item.to}
+                    className={`desktop-nav-link ${isActive ? "is-active" : ""}`}
+                    aria-current={isBlog ? "page" : undefined}
+                  >
+                    <span className="nav-idx">{item.index}</span>
+                    <span>{item.label}</span>
+                    {isActive && (
+                      <motion.span
+                        layoutId="nav-active-underline"
+                        className="nav-active-underline"
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      />
+                    )}
+                  </Link>
+                );
+              }
+
+              return (
+                <a
+                  key={item.id}
+                  href={`/#${item.id}`}
+                  onClick={(e) => handleSectionClick(e, item.id)}
+                  className={`desktop-nav-link ${isActive ? "is-active" : ""}`}
+                  aria-current={isActive ? "location" : undefined}
+                >
+                  <span className="nav-idx">{item.index}</span>
+                  <span>{item.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-active-underline"
+                      className="nav-active-underline"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    />
+                  )}
+                </a>
+              );
+            })}
+          </nav>
+
+          <div className="header-actions">
+            {onOpenCommand && (
               <button
-                key={id}
-                onClick={() => scrollToSection(id)}
-                className="text-slate-light hover:text-highlight font-mono text-sm"
+                type="button"
+                className="cmd-trigger"
+                onClick={onOpenCommand}
+                aria-label="Open command palette (Ctrl+K or Cmd+K)"
+                data-cursor="CMD"
               >
-                {id.charAt(0).toUpperCase() + id.slice(1)}
+                <Command size={13} aria-hidden="true" />
+                <span>K</span>
               </button>
-            ))}
-            <Button
-              variant="outline"
-              size="sm"
-              className="border-highlight text-highlight"
-              onClick={handleResumeClick}
-            >
-              Resume
-            </Button>
-          </div>
+            )}
 
-          <button
-            className="md:hidden z-[60] p-2 text-highlight"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-label="Toggle menu"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="32"
-              height="32"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+            <button
+              type="button"
+              className="theme-switch"
+              onClick={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                toggleTheme({
+                  x: rect.left + rect.width / 2,
+                  y: rect.top + rect.height / 2,
+                });
+              }}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              aria-pressed={theme === "light"}
+              data-cursor="THEME"
             >
-              {mobileMenuOpen ? (
-                <>
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </>
-              ) : (
-                <>
-                  <line x1="3" y1="6" x2="21" y2="6" />
-                  <line x1="3" y1="12" x2="21" y2="12" />
-                  <line x1="3" y1="18" x2="21" y2="18" />
-                </>
-              )}
-            </svg>
-          </button>
+              <motion.span
+                key={theme}
+                className="theme-switch-icon"
+                initial={{ rotate: -65, scale: 0.7, opacity: 0 }}
+                animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                aria-hidden="true"
+              >
+                {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+              </motion.span>
+              <span className="theme-switch-label">{theme === "dark" ? "LIGHT" : "DARK"}</span>
+            </button>
+
+            <a
+              className="resume-cta"
+              href="/Sai_Mohith_Kappala_Resume.pdf"
+              download
+              data-magnetic="0.18"
+              data-cursor="PDF"
+            >
+              <Download size={14} aria-hidden="true" />
+              <span>Résumé</span>
+            </a>
+
+            <button
+              type="button"
+              className="mobile-menu-btn"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav-drawer"
+              aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            >
+              {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
+          </div>
         </div>
       </header>
 
       <AnimatePresence>
-        {mobileMenuOpen && (
-          <>
-            <motion.div
-              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMobileMenuOpen(false)}
-            />
+        {mobileOpen && (
+          <motion.div
+            id="mobile-nav-drawer"
+            className="mobile-drawer"
+            initial={{ opacity: 0, y: -16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <div className="mobile-drawer-inner">
+              <div className="mobile-drawer-label">DIRECTORY / 2026</div>
+              <nav aria-label="Mobile navigation">
+                {navItems.map((item, idx) =>
+                  item.type === "route" ? (
+                    <motion.div
+                      key={item.id}
+                      initial={{ opacity: 0, x: -16 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.04 * idx, duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                    >
+                      <Link
+                        to={item.to}
+                        onClick={() => setMobileOpen(false)}
+                        className={`mobile-drawer-link ${activeSection === item.id ? "is-active" : ""}`}
+                      >
+                        <span className="mobile-link-num">{item.index}</span>
+                        <span className="mobile-link-text">{item.label}</span>
+                        <ArrowUpRight size={18} aria-hidden="true" />
+                      </Link>
+                    </motion.div>
+                  ) : (
+                    <motion.a
+                      key={item.id}
+                      href={`/#${item.id}`}
+                      onClick={(e) => handleSectionClick(e, item.id)}
+                      className={`mobile-drawer-link ${activeSection === item.id ? "is-active" : ""}`}
+                      initial={{ opacity: 0, x: -16 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.04 * idx, duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                    >
+                      <span className="mobile-link-num">{item.index}</span>
+                      <span className="mobile-link-text">{item.label}</span>
+                      <ArrowUpRight size={18} aria-hidden="true" />
+                    </motion.a>
+                  ),
+                )}
+              </nav>
 
-            <motion.div
-              className="fixed top-0 right-0 h-full w-full max-w-xs bg-navy-dark z-50 flex flex-col items-center justify-center space-y-8"
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ duration: 0.3 }}
-            >
-              {menuItems.map((id, index) => (
-                <button
-                  key={id}
-                  onClick={() => scrollToSection(id)}
-                  className="text-xl text-slate-light hover:text-highlight font-mono"
+              <div className="mobile-drawer-footer">
+                {onOpenCommand && (
+                  <button
+                    type="button"
+                    className="mobile-drawer-action"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      onOpenCommand();
+                    }}
+                  >
+                    <Command size={15} /> Quick Command
+                  </button>
+                )}
+                <a
+                  className="mobile-drawer-action"
+                  href="/Sai_Mohith_Kappala_Resume.pdf"
+                  download
                 >
-                  <span className="text-highlight block text-sm mb-1">
-                    0{index + 1}.
-                  </span>
-                  {id.charAt(0).toUpperCase() + id.slice(1)}
-                </button>
-              ))}
-
-              <Button
-                variant="outline"
-                size="lg"
-                className="border-highlight text-highlight"
-                onClick={handleResumeClick}
-              >
-                Resume
-              </Button>
-            </motion.div>
-          </>
+                  <Download size={15} /> Download Résumé
+                </a>
+              </div>
+            </div>
+          </motion.div>
         )}
       </AnimatePresence>
-
-      {showResume && (
-        <div className="fixed inset-0 z-[100] bg-navy-dark/95 backdrop-blur-md flex flex-col items-center justify-center p-4">
-          <div className="w-full max-w-5xl h-full flex flex-col">
-            <div className="flex justify-between items-center mb-4 px-2">
-              <h2 className="text-xl text-highlight font-mono font-bold">
-                Resume.pdf
-              </h2>
-              <button
-                onClick={closeResume}
-                className="text-slate-light hover:text-red-500"
-              >
-                ✕
-              </button>
-            </div>
-            <div className="flex-1 w-full bg-white/5 rounded-lg overflow-hidden">
-              <iframe
-                src="/Sai_Mohith_Kappala_Resume.pdf"
-                className="w-full h-full"
-                title="Resume PDF"
-              />
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 };

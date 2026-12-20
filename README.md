@@ -110,4 +110,32 @@
 
 > <p align="center" style="font-style:italic; font-size:1.2rem;">"Build. Break. Learn. Fix. Repeat."</p>
 
+## Publishing a blog article
+
+Blog posts are Markdown files in [`src/blog/posts/`](./src/blog/posts/). The filename becomes the public URL slug, so use lowercase words separated by hyphens, for example `designing-a-cache.md` becomes `/blog/designing-a-cache`.
+
+Start a post with this frontmatter:
+
+```yaml
+---
+title: "A clear article title"
+description: "A concise summary used in search and social metadata."
+date: 2026-12-18
+updated: 2026-12-20
+category: "React & Frontend"
+tags:
+  - React
+  - TypeScript
+cover: "/blog/covers/your-cover.svg"
+featured: false
+demo: false
+---
+```
+
+Add the Markdown body below the closing `---`. `title`, `description`, `date`, `category`, and a root-relative `cover` path are required. The filename supplies the unique slug; reading time and the table of contents are generated from the article body. Categories and search terms are derived from published files. Set `featured: true` to feature a post on the journal landing page. Use `demo: true` only for clearly labelled sample content.
+
+Put cover artwork in `public/blog/covers/`. The production build updates `dist/sitemap.xml` from the Markdown filenames. Vercel rewrites `/blog` and `/blog/:slug` to the Vite entry point so direct article links and refreshes reach the client router.
+
+The blog uses client-side rendering. Route titles, descriptions, canonical links, Open Graph tags, and Article JSON-LD are added after JavaScript runs; this is **not server-rendered SEO**. Crawlers or social preview bots that do not execute JavaScript may only see the initial HTML metadata. Use prerendering or a server-rendered framework if fully rendered crawler previews become a requirement.
+
 

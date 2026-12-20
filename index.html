@@ -2,17 +2,45 @@
 <html lang="en">
 
 <head>
+  <script>
+    (function () {
+      var theme = "dark";
+      try {
+        var saved = localStorage.getItem("portfolio-theme");
+        theme = saved === "light" || saved === "dark"
+          ? saved
+          : (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      } catch (_) {
+        theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.style.colorScheme = theme;
+      document.documentElement.style.backgroundColor = theme === "dark" ? "#090a0c" : "#f4f1e8";
+      var themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.setAttribute("content", theme === "dark" ? "#090a0c" : "#f4f1e8");
+    })();
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sai Mohith Kappala</title>
-  <meta name="description" content="Technical journey of Sai Mohith Kappala — a passionate web developer crafting dynamic, user-focused digital experiences." />
+  <title>Sai Mohith Kappala | Full-Stack Developer & Software Engineer</title>
+  <meta name="description" content="Portfolio of Sai Mohith Kappala, a Full-Stack Developer building scalable applications, reliable backend systems, real-time experiences, and AI-powered solutions." />
   <meta name="author" content="Sai Mohith Kappala" />
-
-  <meta property="og:title" content="Sai Mohith Kappala - Portfolio" />
-  <meta property="og:description" content="Web development portfolio of Sai Mohith Kappala." />
+  <meta name="theme-color" content="#090a0c" />
+  <meta property="og:title" content="Sai Mohith Kappala | Full-Stack Developer" />
+  <meta property="og:description" content="Full-Stack Developer building scalable, intelligent software products." />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="/images/portfolio-og-image.png" />
-  <link rel="icon" href="/logo.png" type="image/png" /> 
+  <meta property="og:url" content="https://kappalasaimohith.vercel.app/" />
+  <meta property="og:image" content="https://kappalasaimohith.vercel.app/logo.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Sai Mohith Kappala | Full-Stack Developer" />
+  <meta name="twitter:description" content="Full-Stack Developer building scalable, intelligent software products." />
+  <meta name="twitter:image" content="https://kappalasaimohith.vercel.app/logo.png" />
+  <link rel="alternate" type="application/rss+xml" title="Sai Mohith Kappala — Engineering Journal" href="/rss.xml" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="canonical" href="https://kappalasaimohith.vercel.app/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Ubuntu+Mono:wght@400;700&family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet" />
 </head>
 
 <body>

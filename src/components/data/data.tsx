@@ -2,13 +2,15 @@ import { FaLinkedin, FaGithub, FaInstagram, FaDiscord } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 
 /* =========================
-   BASIC INFO
+   BASIC INFO (Verified via Resume)
 ========================= */
 export const info = {
-  greeting: "Hello, I'm ",
-  name: 'Sai Mohith Kappala',
-  title: 'Full-Stack Developer',
-  tagline: 'Building scalable, high-performance web applications',
+  greeting: "HELLO, I'M ",
+  name: "Sai Mohith Kappala",
+  title: "Full-Stack Developer & Software Engineer",
+  tagline: "Building reliable systems from the database & runtime boundary up.",
+  phone: "+91-7569400290",
+  location: "Andhra Pradesh, India",
 };
 
 /* =========================
@@ -16,225 +18,274 @@ export const info = {
 ========================= */
 export const about = [
   {
-    about_me: `I’m a Full-Stack Developer focused on building scalable, high-performance web applications. 
-My work ranges from real-time tools and systems to AI integrations that improve user experiences. 
-I enjoy solving complex problems using modern technologies like React, Node.js, Supabase, and Docker. 
-Outside of coding, I’m passionate about competitive problem solving, exploring emerging tech, and playing chess.`,
+    about_me: `I’m a Computer Science graduate (B.Tech, JNTUGV) and Full-Stack Engineer focused on building scalable, high-performance web applications and practical AI workflows.
+My engineering work spans isolated Docker execution sandboxes, PostgreSQL Row Level Security (RLS), real-time WebSocket systems, and local LLM inference pipelines using Ollama (LLaMA 3.2B).
+Outside of building products, I’ve solved 700+ algorithmic problems across LeetCode (Max Rating: 1828) and Codeforces (Max Rating: 1173), and I enjoy Linux tooling and chess.`,
   },
 ];
 
-
 export const technologies = [
   "JavaScript (ES6+)",
+  "TypeScript",
   "React",
   "Node.js",
-  "TypeScript",
-  "Tailwind CSS",
-  "MongoDB",
-  "Next.js",
-  "Go",
+  "Python",
+  "C/C++",
+  "PostgreSQL",
+  "Docker",
 ];
 
 /* =========================
-   EXPERIENCE
+   EXPERIENCE (Verified via Resume)
 ========================= */
 export const experiences = [
   {
     jobTitle: "AI Engineer Intern",
-    company: "Deep Learning Titans",
+    company: "Suproc (prev. Deep Learning Titans)",
+    location: "Remote",
     duration: "Nov 2025 – Dec 2025",
     description: [
-      "Automated lead data extraction using Apify for large-scale profile analysis.",
-      "Implemented AI-driven lead scoring using DeepSeek API.",
-      "Generated personalized outreach messages based on lead quality.",
+      "Automated a lead intelligence pipeline by extracting and structuring 2,000+ profiles from external sources using Apify.",
+      "Implemented LLM-based lead scoring and personalized outreach generation powered by DeepSeek API.",
+      "Migrated AI inference from OpenAI API to a local LLaMA 3.2B model running on Ollama to improve control and eliminate external inference dependency.",
     ],
+    technologies: ["Python", "Apify", "Ollama (LLaMA 3.2B)", "DeepSeek API", "LLM Scoring"],
   },
   {
     jobTitle: "Full Stack Developer Intern",
-    company: "G. A. Digital Solutions",
+    company: "GA Digital Solutions",
+    location: "Hyderabad, IN",
     duration: "May 2024 – Jul 2024",
     description: [
-      "Built core modules for a recruitment management platform using React and Django.",
-      "Implemented secure authentication and role-based access control (RBAC).",
-      "Designed responsive dashboards and forms to improve usability.",
+      "Contributed to the development of a full-stack recruitment tracking system streamlining candidate workflows using React and Django.",
+      "Implemented responsive UI components using Ant Design for consistent cross-device compatibility.",
+      "Integrated role-based access control (RBAC) and third-party APIs to strengthen application security.",
     ],
+    technologies: ["React", "Django", "Ant Design", "RBAC", "REST APIs"],
   },
 ];
+
+/* =========================
+   EDUCATION (Verified via Resume)
+========================= */
+export const education = [
+  {
+    institution: "Jawaharlal Nehru Technological University, Gurajada Vizianagaram",
+    shortName: "JNTUGV",
+    degree: "B.Tech in Computer Science",
+    duration: "Dec 2021 – Apr 2025",
+    scoreLabel: "CGPA",
+    scoreValue: "7.35",
+  },
+  {
+    institution: "Tirumala Junior College, R. Tallavalasa",
+    shortName: "Tirumala Junior College",
+    degree: "Intermediate (Class XII)",
+    duration: "2019 – 2021",
+    scoreLabel: "PERCENTAGE",
+    scoreValue: "96.6%",
+  },
+  {
+    institution: "ARDAR E. M. School, Konada Jn.",
+    shortName: "ARDAR E. M. School",
+    degree: "Secondary School Certificate (Class X)",
+    duration: "2019",
+    scoreLabel: "GPA",
+    scoreValue: "9.8",
+  },
+];
+
+/* =========================
+   ACHIEVEMENTS & PROFILES (Verified via Resume)
+========================= */
+export const achievements = [
+  {
+    kicker: "ALGORITHMS & DSA",
+    metric: "700+",
+    title: "Competitive Programming Problems Solved",
+    detail: "LeetCode Max Rating: 1828 · Codeforces Max Rating: 1173",
+  },
+  {
+    kicker: "LEADERSHIP",
+    metric: "80+",
+    title: "Event Organizer — CRESENCE 2k24",
+    detail: "Managed a national-level technical event with 80+ participants.",
+  },
+  {
+    kicker: "ENGINEERING EXPO",
+    metric: "2ND",
+    title: "Project Expo — Second Prize Winner",
+    detail: "Secured 2nd place in a college-wide project competition.",
+  },
+];
+
+export const codingProfiles = [
+  {
+    label: "LeetCode",
+    handle: "saimohithkappala",
+    stat: "Max Rating 1828",
+    href: "https://leetcode.com/u/saimohithkappala/",
+  },
+  {
+    label: "Codeforces",
+    handle: "saimohithkappala",
+    stat: "Max Rating 1173",
+    href: "https://codeforces.com/profile/saimohithkappala",
+  },
+];
+
+export const chessProfile = {
+  platform: "Chess.com",
+  username: "Sai_Mohith",
+  href: "https://www.chess.com/member/Sai_Mohith",
+  ratings: {
+    rapid: 1319,
+    rapidBest: 1340,
+    blitz: 1282,
+    bullet: 1311,
+    daily: 1397,
+    tacticsBest: 1927,
+  },
+};
 
 /* =========================
    PROJECTS
 ========================= */
 export const projects = [
   {
-    title: 'Online Compiler',
+    title: "Online Compiler",
     description: [
       "Supports real-time code execution in multiple languages: Python, JavaScript, Go, PHP, Rust, C++, and Swift.",
       "Built with Next.js and CodeMirror for a responsive, syntax-aware code editor.",
       "Docker-based backend (Node.js) securely compiles and runs code in isolated containers.",
-      "Designed for seamless user experience with efficient execution feedback."
+      "Designed for seamless user experience with efficient execution feedback.",
     ],
-    tech: ['Next.js', 'Node.js', 'CodeMirror', 'Docker'],
+    tech: ["Next.js", "Node.js", "CodeMirror", "Docker"],
     github: "https://github.com/kappalasaimohith/online_compiler_frontend",
-    demo: 'https://online-compiler-frontend-phi.vercel.app/',
+    demo: "https://online-compiler-frontend-phi.vercel.app/",
+    embeddable: true,
   },
   {
-    title: 'Edit Sync',
-    description: [
-      "Collaborative text editor with support for .md and .txt files.",
-      "Built using React, TypeScript, and shadcn/ui for a modern interface.",
-      "Includes syntax highlighting, undo/redo, and conflict-free editing.",
-      "Optimized for smooth, low-latency collaboration across devices and screen sizes."
-    ],
-    tech: ['React', 'TypeScript', 'shadcn/ui'],
-    github: 'https://github.com/kappalasaimohith/edit-sync-frontend',
-    demo: 'https://edit-sync.vercel.app/',
-  },
-  {
-    title: 'Visitor Management System',
+    title: "Visitor Management System",
     description: [
       "MyGate-style community platform where residents pre-authorise visitors, guards manage check-in/out, and admins oversee operations.",
       "Built with Supabase (Postgres + RLS) for secure authentication and strict role-based access control across residents, guards, and admins.",
-      "Supports real-time visitor approvals, denials along with an AI Copilot that executes validated user commands through natural language chat.",
-      "Every action creates an immutable audit trail ensuring transparency and accountability throughout the system for admins."
+      "Supports real-time visitor approvals and tracking along with an AI Copilot using the Gemini API for natural-language assistance and notifications.",
+      "Every action creates an immutable audit trail ensuring transparency and accountability throughout the system for admins.",
     ],
-    tech: ['Supabase', 'PostgreSQL', 'RLS', 'Node.js', 'React', 'Vite', 'Gemini API'],
-    github: 'https://github.com/visitor-management-system',
-    demo: 'https://visitor-management-system-gray.vercel.app/',
+    tech: ["React", "Node.js", "Supabase", "PostgreSQL", "RLS", "Gemini API", "Vercel"],
+    github: "https://github.com/visitor-management-system",
+    demo: "https://visitor-management-system-gray.vercel.app/",
+    embeddable: false,
   },
   {
-    title: 'Portfolio Website',
+    title: "Edit Sync",
     description: [
-      "Personal portfolio built using React, TypeScript, and Tailwind CSS.",
-      "Showcases projects, skills, and contact information in a modern layout.",
-      "Smooth scrolling, responsive design, and accessible components using shadcn/ui.",
-      "Optimized for performance, clarity, and ease of navigation."
+      "Real-time collaborative text and markdown editor with support for .md and .txt files, live preview, and theme switching.",
+      "Built using React, TypeScript, Node.js, MongoDB, Supabase, and shadcn/ui for a responsive cross-device interface.",
+      "Includes syntax highlighting, deterministic undo/redo, and low-latency multi-user editing without merge conflicts.",
+      "Optimized for smooth collaboration across desktop and mobile viewports.",
     ],
-    tech: ['React', 'TypeScript', 'Tailwind CSS', 'shadcn/ui'],
-    github: 'https://github.com/kappalasaimohith/portfolio',
-    demo: 'https://kappalasaimohith.vercel.app/',
+    tech: ["React", "TypeScript", "Node.js", "MongoDB", "Supabase", "shadcn/ui"],
+    github: "https://github.com/kappalasaimohith/edit-sync-frontend",
+    demo: "https://edit-sync.vercel.app/",
+    embeddable: true,
+  },
+  {
+    title: "Portfolio Website",
+    description: [
+      "Personal portfolio built using React, TypeScript, GSAP, Framer Motion, and Lenis.",
+      "Features Obsidian Atelier dark mode & Warm Ivory Print light mode with radial View Transitions.",
+      "Includes pinned horizontal case-study storytelling, interactive runtime canvases, and Markdown engineering notes.",
+      "Engineered for 120fps motion, keyboard accessibility, and responsive layout clarity.",
+    ],
+    tech: ["React", "TypeScript", "Tailwind CSS", "GSAP", "Framer Motion"],
+    github: "https://github.com/kappalasaimohith/kappalasaimohith.github.io",
+    demo: "https://kappalasaimohith.vercel.app/",
+    embeddable: false,
+    isSelf: true,
   },
   {
     title: "Chat App",
     description: [
-      "A real-time chat application supporting group and direct messaging.",
-      "Built with Node.js, Express, and Supabase for authentication and data storage.",
-      "WebSocket integration for instant message delivery, with queued messages for offline users.",
-      "Frontend built with React, Tailwind CSS, and Vite for a responsive UI with user status tracking.",
-      "Includes user registration, login, chat creation, group management, and real-time updates."
+      "Real-time messaging application supporting direct and group conversations with persistent message storage.",
+      "Built with Node.js, Express, WebSockets, Supabase, and PostgreSQL for reliable delivery and auth.",
+      "Queued message delivery for offline users alongside live presence status tracking.",
+      "Frontend built with React, Tailwind CSS, and Vite for a responsive cross-device UI.",
     ],
-    tech: ['Node.js', 'Express', 'Supabase', 'WebSocket', 'React', 'Tailwind CSS', 'Vite', 'dotenv'],
+    tech: ["Node.js", "Express", "WebSocket", "Supabase", "PostgreSQL", "React", "Tailwind CSS"],
     github: "https://github.com/kappalasaimohith/chat_app_front",
     demo: "https://chat-app-frontend-jarvis.vercel.app/",
-    image: "/placeholder.svg"
+    embeddable: true,
   },
   {
-    title: 'Ecommerce Scraper',
-    description : [
-      "A Streamlit-based web app that scrapes product details from Amazon and Flipkart product pages.",
-      "Extracts key information like title, price, MRP, rating, reviews, discount, description, and features using Requests and BeautifulSoup.",
-      "Summarizes product content using a fine-tuned T5 model via Hugging Face Transformers.",
-      "Displays extracted and summarized data in a user-friendly layout with expandable sections and interactive tables using Pandas and Streamlit components."
-    ],
-    tech : ['Python', 'Streamlit', 'Pandas', 'BeautifulSoup', 'Requests', 'Transformers (Hugging Face)', 'PyTorch', 'Regex (re)'],
-    github: 'https://github.com/kappalasaimohith/scraper',
-    demo: 'https://ecommerce-scraper.streamlit.app/',
-  },
-  {
-    title: 'Weather App',
+    title: "Ecommerce Scraper",
     description: [
-      "Node.js and Express app fetching real-time weather from OpenWeather API.",
-      "Shows key weather details like temperature, humidity, wind, and visibility.",
-      "Caches data for 60 seconds to reduce API calls and boost performance.",
-      "Includes rate limiting and a responsive UI with HTML, CSS, and vanilla JS."
+      "Streamlit-based web app scraping product details from Amazon and Flipkart product pages.",
+      "Extracts title, price, MRP, rating, reviews, discount, description, and features via Requests and BeautifulSoup.",
+      "Summarizes product reviews and content using a fine-tuned T5 model via Hugging Face Transformers and PyTorch.",
+      "Displays structured comparisons with expandable sections and interactive Pandas tables.",
     ],
-    tech: ['Node.js', 'Express', 'HTML', 'CSS', 'JavaScript', 'Moment.js', 'express-rate-limit', 'dotenv', 'OpenWeather API'],
-    github: 'https://github.com/kappalasaimohith/Weather',
-    demo: 'https://weather-tc9g.onrender.com',
+    tech: ["Python", "Streamlit", "Pandas", "BeautifulSoup", "Transformers (Hugging Face)", "PyTorch"],
+    github: "https://github.com/kappalasaimohith/scraper",
+    demo: "https://ecommerce-scraper.streamlit.app/",
+    embeddable: true,
+  },
+  {
+    title: "Weather App",
+    description: [
+      "Node.js and Express app fetching real-time weather data from the OpenWeather API.",
+      "Displays temperature, humidity, wind speed, and atmospheric visibility cleanly.",
+      "Implements 60-second response caching and express-rate-limit protection.",
+      "Responsive UI built with HTML, CSS, and vanilla JavaScript.",
+    ],
+    tech: ["Node.js", "Express", "HTML", "CSS", "JavaScript", "OpenWeather API"],
+    github: "https://github.com/kappalasaimohith/Weather",
+    demo: "https://weather-tc9g.onrender.com",
+    embeddable: true,
   },
   {
     title: "NOTES-APP",
     description: [
-      "Full-stack CRUD note-taking app built with MongoDB, Express, React, and Node.js.",
-      "Tailwind CSS for responsive and clean UI design.",
-      "User authentication with secure login and session handling.",
-      "Features include creating, reading, updating, and deleting notes with real-time updates."],
-      tech: ["React", "Node.js", "MongoDB", "Express", "Tailwind CSS"],
-      github: "https://github.com/kappalasaimohith/NOTES-MERN",
-      demo: "https://notes-mern-beta.vercel.app/",
-      image: "/placeholder.svg",
-    },
-  ];
-  
+      "Full-stack CRUD note-taking application built on the MERN stack (MongoDB, Express, React, Node.js).",
+      "Responsive interface styled with Tailwind CSS.",
+      "Secure user authentication with login and session handling.",
+      "Supports real-time creation, editing, reading, and deletion of personal notes.",
+    ],
+    tech: ["React", "Node.js", "MongoDB", "Express", "Tailwind CSS"],
+    github: "https://github.com/kappalasaimohith/NOTES-MERN",
+    demo: "https://notes-mern-beta.vercel.app/",
+    embeddable: true,
+  },
+];
+
 /* =========================
-   SKILLS
+   SKILLS (Verified via Resume & Projects)
 ========================= */
 export const skillCategories = [
   {
-    category: "Frontend Development",
-    skills: [
-      "HTML5",
-      "CSS3",
-      "JavaScript",
-      "TypeScript",
-      "React",
-      "Tailwind CSS",
-      "Ant Design",
-      "shadcn/ui",
-    ],
+    category: "Languages",
+    skills: ["Python", "JavaScript", "TypeScript", "C/C++", "Java", "SQL"],
   },
   {
-    category: "Backend Development",
-    skills: [
-      "Node.js",
-      "Express.js",
-      "Django",
-      "REST APIs",
-      "WebSockets",
-      "Authentication & RBAC",
-    ],
+    category: "Frontend & UI",
+    skills: ["React", "Next.js", "Tailwind CSS", "Ant Design", "shadcn/ui", "HTML5", "CSS3"],
   },
   {
-    category: "Databases & Storage",
-    skills: [
-      "MongoDB",
-      "PostgreSQL",
-      "Supabase",
-      "SQL",
-      "Schema Design",
-    ],
+    category: "Backend & APIs",
+    skills: ["Node.js", "Express.js", "Django", "REST APIs", "WebSockets", "Authentication", "RBAC"],
   },
   {
-    category: "AI & Intelligent Systems",
-    skills: [
-      "Gemini API",
-      "Ollama / Local LLMs",
-      "AI Automation",
-      "Lead Extraction (Apify)",
-      "LLM-based Generation",
-      "AI Integration",
-    ],
+    category: "Databases",
+    skills: ["PostgreSQL", "MongoDB", "Supabase", "RLS", "Schema Design"],
   },
   {
-    category: "DevOps & Tools",
-    skills: [
-      "Git & GitHub",
-      "Docker",
-      "Linux",
-      "Shell Scripting",
-      "VS Code",
-      "Postman",
-    ],
+    category: "AI & Inference",
+    skills: ["Ollama (LLaMA 3.2B)", "Gemini API", "DeepSeek API", "Apify", "LLM Integration"],
   },
   {
-    category: "Testing & Build",
-    skills: [
-      "Google Test (gtest)",
-      "CMake",
-      "Unit Testing",
-      "Integration Testing",
-      "Debugging",
-      "CI/CD Concepts",
-    ],
+    category: "DevOps, Linux & Testing",
+    skills: ["Docker", "Linux", "Shell Scripting", "Git", "GitHub", "Vercel", "Render", "CMake", "Google Test (gtest)"],
   },
 ];
 
@@ -290,6 +341,6 @@ export const contact = [
 ];
 
 /* =========================
-    REPO URL
+   REPO URL
 ========================= */
 export const repoUrl = "https://github.com/kappalasaimohith/kappalasaimohith.github.io";

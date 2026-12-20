@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/ubuntu/*"]
+    }
+  },
+  "include": ["src/ubuntu", "src/vite-env.d.ts"],
+  "exclude": ["src/ubuntu/test"]
+}
