@@ -349,9 +349,9 @@ const Hero = ({ onOpenCommand, onOpenTerminal }: HeroProps) => {
                 initial={
                   reduceMotion || isCompactViewport
                     ? false
-                    : { y: "100%" }
+                    : { y: 18, opacity: 0.85 }
                 }
-                animate={{ y: "0%" }}
+                animate={{ y: 0, opacity: 1 }}
                 transition={gentleSpring}
               >
                 SAI MOHITH
@@ -363,9 +363,9 @@ const Hero = ({ onOpenCommand, onOpenTerminal }: HeroProps) => {
                 initial={
                   reduceMotion || isCompactViewport
                     ? false
-                    : { y: "100%" }
+                    : { y: 18, opacity: 0.85 }
                 }
-                animate={{ y: "0%" }}
+                animate={{ y: 0, opacity: 1 }}
                 transition={{
                   ...gentleSpring,
                   delay: reduceMotion ? 0 : FLUID_STAGGER.items,

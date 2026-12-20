@@ -92,6 +92,14 @@ a {
   color: var(--text-primary);
 }
 
+.portfolio-root main {
+  transition: opacity 200ms var(--ease-editorial);
+}
+
+:root[data-modal-open="true"] .portfolio-root main {
+  opacity: 0.7;
+}
+
 /* Subtle tiled archival film grain overlay (static 48px PNG tile, disabled on mobile/touch) */
 .grain-overlay {
   position: fixed;
@@ -1194,7 +1202,7 @@ a {
   display: block;
   overflow: hidden;
   white-space: nowrap;
-  height: 1.02em;
+  height: 1.04em;
   line-height: 0.96;
   padding-bottom: 0.06em;
 }
@@ -1209,12 +1217,13 @@ a {
 }
 
 .hero-editorial-word {
+  display: inline-block;
   font-family: var(--font-editorial);
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.02em;
   font-size: 1.02em;
-  line-height: 0.9;
+  line-height: 0.92;
   color: var(--accent);
 }
 
@@ -1541,12 +1550,49 @@ a {
   }
 }
 
+@media (max-width: 899px) {
+  .hero-lead {
+    min-height: 132px;
+  }
+}
+
+@media (max-width: 374px) {
+  .hero-lead {
+    min-height: 160px;
+  }
+}
+
 @media (max-width: 560px) {
   .hero-coordinates {
     min-width: 0;
     width: 100%;
     justify-content: flex-start;
     flex-wrap: wrap;
+  }
+
+  .hero-cta-row {
+    gap: 9px;
+    margin-top: 22px;
+    align-content: flex-start;
+  }
+
+  .hero-cta-row .btn-primary,
+  .hero-cta-row .btn-secondary {
+    padding: 11px 16px;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+
+  .hero-cta-row .btn-ghost-cmd {
+    padding: 10px 12px;
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 375px) and (max-width: 560px) {
+  .hero-cta-row {
+    min-height: 92px;
   }
 }
 
@@ -3543,6 +3589,25 @@ a {
   min-height: 85vh;
 }
 
+.case-swipe-pill {
+  display: none;
+  justify-content: center;
+  padding-bottom: 14px;
+}
+
+.case-swipe-pill span {
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-strong);
+}
+
+@media (max-width: 767px) and (pointer: coarse) {
+  .case-swipe-pill {
+    display: flex;
+  }
+}
+
 .case-breadcrumb {
   display: flex;
   align-items: center;
@@ -3909,6 +3974,12 @@ a {
   font-size: 12px;
 }
 
+@media (min-width: 900px) {
+  .stage-counter {
+    min-width: 256px;
+  }
+}
+
 .counter-current {
   color: var(--accent);
   font-weight: 700;
@@ -3943,9 +4014,33 @@ a {
   transition: transform 90ms linear;
 }
 
-.stage-jump-pills {
+.stage-jump-pills,
+.stage-tablist {
   display: inline-flex;
+  align-items: center;
   gap: 6px;
+}
+
+.stage-arrow-btn {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-medium);
+  border-radius: 999px;
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  transition: border-color 180ms var(--ease-editorial), color 180ms var(--ease-editorial);
+}
+
+.stage-arrow-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.stage-arrow-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .stage-pill {
@@ -3956,7 +4051,7 @@ a {
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--text-secondary);
-  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+  transition: border-color 180ms var(--ease-editorial), background-color 180ms var(--ease-editorial), color 180ms var(--ease-editorial);
 }
 
 .stage-pill.is-active {
@@ -3969,6 +4064,16 @@ a {
 .featured-viewport {
   width: 100%;
   overflow: hidden;
+  cursor: grab;
+  user-select: none;
+}
+
+.featured-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.featured-drag-layer {
+  width: 100%;
 }
 
 .featured-track {
@@ -4737,6 +4842,22 @@ a {
 .toc-progress {
   color: var(--accent);
   font-weight: 600;
+}
+
+.toc-progress-rail {
+  width: 100%;
+  height: 2px;
+  margin-bottom: 12px;
+  border-radius: 999px;
+  background: var(--border-subtle);
+  overflow: hidden;
+}
+
+.toc-progress-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left center;
 }
 
 .toc-nav {
@@ -5703,10 +5824,15 @@ a {
   min-height: 110px;
 }
 
+.contact-field.is-focused label {
+  color: var(--accent);
+}
+
 .contact-field input:focus,
 .contact-field textarea:focus {
   outline: none;
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .contact-error {
@@ -5717,10 +5843,28 @@ a {
 
 .contact-submit-btn {
   align-self: flex-start;
+  min-width: 162px;
+  justify-content: center;
+}
+
+.submit-morph-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@keyframes spin-smooth {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin-glyph {
+  animation: spin-smooth 0.9s linear infinite;
 }
 
 .contact-submit-btn:disabled {
-  opacity: 0.6;
+  opacity: 0.72;
   cursor: not-allowed;
 }
 

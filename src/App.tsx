@@ -83,11 +83,23 @@ const RouteLoadingFallback = () => (
 const EditorialShell = () => {
   const [commandOpen, setCommandOpen] = useState(false);
   const [terminalOpen, setTerminalOpen] = useState(false);
+  const [terminalMounted, setTerminalMounted] = useState(false);
   const [hudReady, setHudReady] = useState(false);
   const { simpleView } = usePortfolioPreferences();
   const location = useLocation();
   const isCompactInitial =
     typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
+
+  useEffect(() => {
+    if (terminalOpen) setTerminalMounted(true);
+  }, [terminalOpen]);
+
+  useEffect(() => {
+    document.documentElement.dataset.modalOpen = String(commandOpen || terminalOpen);
+    return () => {
+      document.documentElement.dataset.modalOpen = "false";
+    };
+  }, [commandOpen, terminalOpen]);
 
   useEffect(() => {
     if (simpleView) {
@@ -164,7 +176,7 @@ const EditorialShell = () => {
         onOpenChange={setCommandOpen}
         onOpenTerminal={() => setTerminalOpen(true)}
       />
-      {!simpleView && terminalOpen && (
+      {!simpleView && (terminalMounted || terminalOpen) && (
         <Suspense fallback={null}>
           <GlobalTerminal open={terminalOpen} onOpenChange={setTerminalOpen} />
         </Suspense>

@@ -25,7 +25,7 @@ import { email, socialLinks } from "@/components/data/data";
 import { featuredOrder } from "@/components/data/caseStudies";
 import { allBlogPosts } from "@/lib/blog";
 import { useTheme } from "@/components/useTheme";
-import { usePortfolioPreferences } from "@/motion";
+import { pickSpring, usePortfolioPreferences, useReducedMotion } from "@/motion";
 import { smoothScrollTo } from "@/lib/motion";
 import { usePortfolioEnvironment } from "@/integrations/ubuntu/usePortfolioEnvironment";
 
@@ -51,6 +51,8 @@ const CommandPalette = ({ open, onOpenChange, onOpenTerminal }: CommandPalettePr
   const { theme, toggleTheme } = useTheme();
   const { simpleView, toggleSimpleView, reduceMotion, toggleReduceMotion } =
     usePortfolioPreferences();
+  const effectiveReduced = useReducedMotion();
+  const snappySpring = pickSpring("snappy", effectiveReduced);
   const { switchEnvironment } = usePortfolioEnvironment();
   const navigate = useNavigate();
   const location = useLocation();
@@ -350,7 +352,7 @@ const CommandPalette = ({ open, onOpenChange, onOpenTerminal }: CommandPalettePr
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.18 }}
+          transition={{ duration: 0.16 }}
           onClick={() => onOpenChange(false)}
           role="dialog"
           aria-modal="true"
@@ -358,10 +360,11 @@ const CommandPalette = ({ open, onOpenChange, onOpenTerminal }: CommandPalettePr
         >
           <motion.div
             className="cmd-dialog"
-            initial={{ opacity: 0, y: -12, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.98 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            style={{ transformOrigin: "top right" }}
+            initial={effectiveReduced ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.94 }}
+            animate={effectiveReduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+            exit={effectiveReduced ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.96 }}
+            transition={snappySpring}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="cmd-input-row">

@@ -1,19 +1,21 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
   ArrowUpRight,
   Check,
   Copy,
   Download,
+  Loader2,
   Mail,
   Send,
 } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { email, socialLinks } from "@/components/data/data";
+import { FluidAnchor, FluidButton } from "@/components/FluidControls";
 import { RuleDraw, SplitText } from "@/components/MotionPrimitives";
-import { EDITORIAL_EASE } from "@/lib/motion";
+import { FLUID_STAGGER, pickSpring, useReducedMotion } from "@/motion";
 import BrandMonogram from "@/components/BrandMonogram";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -46,62 +48,51 @@ const ContactSection = () => {
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error" | "mailto">("idle");
   const [feedback, setFeedback] = useState("");
+  const [focusedField, setFocusedField] = useState<string | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
+  const resetTimerRef = useRef<number | null>(null);
   const reduceMotion = useReducedMotion();
+  const snappySpring = pickSpring("snappy", reduceMotion);
+  const smoothSpring = pickSpring("smooth", reduceMotion);
+  const bouncySpring = pickSpring("bouncy", reduceMotion);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current) window.clearTimeout(resetTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (reduceMotion) return;
     const mm = gsap.matchMedia();
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      // GPU-composited transform parallax instead of backgroundPosition paint scrub
       gsap.to(".contact-grid-bg", {
-        y: -48,
-        scale: 1.04,
+        y: -36,
         ease: "none",
         scrollTrigger: {
           trigger: sectionRef.current,
           start: "top bottom",
           end: "bottom top",
-          scrub: 1.2,
+          scrub: true,
         },
       });
 
       gsap.fromTo(
         ".contact-spotlight-iris",
-        { scale: 0.48, opacity: 0.2 },
+        { scale: 0.72, opacity: 0.35 },
         {
-          scale: 1.08,
+          scale: 1.04,
           opacity: 1,
           ease: "none",
           scrollTrigger: {
             trigger: sectionRef.current,
             start: "top 92%",
-            end: "top 38%",
-            scrub: 1,
+            end: "top 40%",
+            scrub: true,
           },
         },
       );
-    });
-
-    mm.add("(min-width: 901px) and (prefers-reduced-motion: no-preference)", () => {
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 92%",
-          end: "top 44%",
-          scrub: 1,
-        },
-      });
-
-      tl.fromTo(".contact-line-1", { xPercent: -4.5 }, { xPercent: 0, ease: "none" }, 0)
-        .fromTo(".contact-line-2", { xPercent: 5 }, { xPercent: 0, ease: "none" }, 0)
-        .fromTo(
-          ".contact-line-3",
-          { scale: 0.92, transformOrigin: "left bottom" },
-          { scale: 1, ease: "none" },
-          0,
-        );
     });
 
     return () => mm.revert();
@@ -176,6 +167,8 @@ const ContactSection = () => {
       setStatus("sent");
       setFeedback("Message sent successfully. Thanks for reaching out — I will reply soon.");
       setForm({ name: "", email: "", subject: "", message: "", company: "" });
+      if (resetTimerRef.current) window.clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = window.setTimeout(() => setStatus("idle"), 3200);
     } catch {
       setStatus("error");
       setFeedback(
@@ -215,7 +208,7 @@ const ContactSection = () => {
                 />
               </span>
               <span className="contact-line-3">
-                <SplitText text="together." mode="chars" onViewport delay={0.28} stagger={0.03} />
+                <SplitText text="together." mode="words" onViewport delay={0.14} stagger={0.04} />
               </span>
             </h2>
 
@@ -226,26 +219,27 @@ const ContactSection = () => {
             </p>
 
             <div className="contact-cta-group">
-              <a
+              <FluidAnchor
                 href={`mailto:${email}`}
                 className="contact-email-btn"
-                data-magnetic="0.18"
+                magnetic={0.16}
                 data-cursor="EMAIL"
               >
                 <Mail size={16} aria-hidden="true" />
                 <span>{email}</span>
                 <ArrowUpRight size={16} aria-hidden="true" />
-              </a>
+              </FluidAnchor>
 
-              <button
+              <FluidButton
                 type="button"
+                magnetic={0.1}
                 className="contact-copy-btn"
                 onClick={handleCopyEmail}
                 data-cursor="COPY"
               >
                 {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
                 <span>{copied ? "Copied to clipboard" : "Copy address"}</span>
-              </button>
+              </FluidButton>
             </div>
           </div>
 
@@ -254,10 +248,10 @@ const ContactSection = () => {
             onSubmit={handleSubmit}
             noValidate
             aria-label="Send a message to Sai Mohith Kappala"
-            initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.72, ease: EDITORIAL_EASE }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={smoothSpring}
           >
             <div className="contact-form-head">
               <span>DIRECT MESSAGE</span>
@@ -278,12 +272,14 @@ const ContactSection = () => {
             </div>
 
             <div className="contact-form-row">
-              <div className="contact-field">
+              <div className={`contact-field ${focusedField === "name" ? "is-focused" : ""}`}>
                 <label htmlFor="contact-name">Name *</label>
                 <input
                   id="contact-name"
                   type="text"
                   value={form.name}
+                  onFocus={() => setFocusedField("name")}
+                  onBlur={() => setFocusedField(null)}
                   onChange={(e) => {
                     setForm((f) => ({ ...f, name: e.target.value }));
                     if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
@@ -292,19 +288,31 @@ const ContactSection = () => {
                   aria-describedby={errors.name ? "contact-name-err" : undefined}
                   placeholder="Your name"
                 />
-                {errors.name && (
-                  <span id="contact-name-err" className="contact-error" role="alert">
-                    {errors.name}
-                  </span>
-                )}
+                <AnimatePresence>
+                  {errors.name && (
+                    <motion.span
+                      id="contact-name-err"
+                      className="contact-error"
+                      role="alert"
+                      initial={reduceMotion ? false : { opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={snappySpring}
+                    >
+                      {errors.name}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
               </div>
 
-              <div className="contact-field">
+              <div className={`contact-field ${focusedField === "email" ? "is-focused" : ""}`}>
                 <label htmlFor="contact-email">Email *</label>
                 <input
                   id="contact-email"
                   type="email"
                   value={form.email}
+                  onFocus={() => setFocusedField("email")}
+                  onBlur={() => setFocusedField(null)}
                   onChange={(e) => {
                     setForm((f) => ({ ...f, email: e.target.value }));
                     if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
@@ -313,31 +321,45 @@ const ContactSection = () => {
                   aria-describedby={errors.email ? "contact-email-err" : undefined}
                   placeholder="you@domain.com"
                 />
-                {errors.email && (
-                  <span id="contact-email-err" className="contact-error" role="alert">
-                    {errors.email}
-                  </span>
-                )}
+                <AnimatePresence>
+                  {errors.email && (
+                    <motion.span
+                      id="contact-email-err"
+                      className="contact-error"
+                      role="alert"
+                      initial={reduceMotion ? false : { opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={snappySpring}
+                    >
+                      {errors.email}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
               </div>
             </div>
 
-            <div className="contact-field">
+            <div className={`contact-field ${focusedField === "subject" ? "is-focused" : ""}`}>
               <label htmlFor="contact-subject">Subject</label>
               <input
                 id="contact-subject"
                 type="text"
                 value={form.subject}
+                onFocus={() => setFocusedField("subject")}
+                onBlur={() => setFocusedField(null)}
                 onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))}
                 placeholder="Role opportunity, collaboration, or question"
               />
             </div>
 
-            <div className="contact-field">
+            <div className={`contact-field ${focusedField === "message" ? "is-focused" : ""}`}>
               <label htmlFor="contact-message">Message *</label>
               <textarea
                 id="contact-message"
                 rows={4}
                 value={form.message}
+                onFocus={() => setFocusedField("message")}
+                onBlur={() => setFocusedField(null)}
                 onChange={(e) => {
                   setForm((f) => ({ ...f, message: e.target.value }));
                   if (errors.message) setErrors((prev) => ({ ...prev, message: undefined }));
@@ -346,38 +368,95 @@ const ContactSection = () => {
                 aria-describedby={errors.message ? "contact-message-err" : undefined}
                 placeholder="Tell me about what you’re building or hiring for..."
               />
-              {errors.message && (
-                <span id="contact-message-err" className="contact-error" role="alert">
-                  {errors.message}
-                </span>
-              )}
+              <AnimatePresence>
+                {errors.message && (
+                  <motion.span
+                    id="contact-message-err"
+                    className="contact-error"
+                    role="alert"
+                    initial={reduceMotion ? false : { opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={snappySpring}
+                  >
+                    {errors.message}
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </div>
 
-            <button
+            <motion.button
               type="submit"
-              className="btn-primary contact-submit-btn"
+              layout={!reduceMotion}
+              className={`btn-primary contact-submit-btn is-${status}`}
               disabled={status === "sending"}
-              data-magnetic="0.14"
+              whileHover={reduceMotion || status === "sending" ? undefined : { y: -1.5, scale: 1.015 }}
+              whileTap={reduceMotion || status === "sending" ? undefined : { scale: 0.97 }}
+              transition={status === "sent" ? bouncySpring : snappySpring}
               data-cursor="SEND"
             >
-              <Send size={14} aria-hidden="true" />
-              <span>{status === "sending" ? "Sending…" : "Send message"}</span>
-            </button>
-
-            {feedback && (
-              <p
-                className={`contact-status is-${status}`}
-                role="status"
-                aria-live="polite"
-              >
-                {status === "sent" ? (
-                  <Check size={14} aria-hidden="true" />
+              <AnimatePresence mode="wait" initial={false}>
+                {status === "sending" ? (
+                  <motion.span
+                    key="sending"
+                    className="submit-morph-inner"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={snappySpring}
+                  >
+                    <Loader2 size={14} className="spin-glyph" aria-hidden="true" />
+                    <span>Sending…</span>
+                  </motion.span>
+                ) : status === "sent" ? (
+                  <motion.span
+                    key="sent"
+                    className="submit-morph-inner"
+                    initial={{ opacity: 0, scale: 0.85 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.9 }}
+                    transition={bouncySpring}
+                  >
+                    <Check size={15} aria-hidden="true" />
+                    <span>Message sent</span>
+                  </motion.span>
                 ) : (
-                  <AlertCircle size={14} aria-hidden="true" />
+                  <motion.span
+                    key="idle"
+                    className="submit-morph-inner"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={snappySpring}
+                  >
+                    <Send size={14} aria-hidden="true" />
+                    <span>Send message</span>
+                  </motion.span>
                 )}
-                <span>{feedback}</span>
-              </p>
-            )}
+              </AnimatePresence>
+            </motion.button>
+
+            <AnimatePresence>
+              {feedback && (
+                <motion.p
+                  key={feedback}
+                  className={`contact-status is-${status}`}
+                  role="status"
+                  aria-live="polite"
+                  initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={snappySpring}
+                >
+                  {status === "sent" ? (
+                    <Check size={14} aria-hidden="true" />
+                  ) : (
+                    <AlertCircle size={14} aria-hidden="true" />
+                  )}
+                  <span>{feedback}</span>
+                </motion.p>
+              )}
+            </AnimatePresence>
           </motion.form>
         </div>
 
@@ -390,10 +469,14 @@ const ContactSection = () => {
               rel="noreferrer"
               className="channel-link"
               data-cursor="OPEN"
-              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+              initial={reduceMotion ? false : { opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.45, delay: idx * 0.05, ease: EDITORIAL_EASE }}
+              whileHover={reduceMotion ? undefined : { y: -1 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{
+                ...smoothSpring,
+                delay: reduceMotion ? 0 : idx * FLUID_STAGGER.fast,
+              }}
             >
               <span className="channel-left">
                 <span className="channel-icon" aria-hidden="true">
@@ -410,10 +493,14 @@ const ContactSection = () => {
             download
             className="channel-link"
             data-cursor="PDF"
-            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.45, delay: 0.25, ease: EDITORIAL_EASE }}
+            whileHover={reduceMotion ? undefined : { y: -1 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{
+              ...smoothSpring,
+              delay: reduceMotion ? 0 : 4 * FLUID_STAGGER.fast,
+            }}
           >
             <span className="channel-left">
               <Download size={15} aria-hidden="true" />

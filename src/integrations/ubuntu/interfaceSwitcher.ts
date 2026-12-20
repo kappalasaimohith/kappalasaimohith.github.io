@@ -46,7 +46,8 @@ export function transitionEnvironment({
   };
   const reducedMotion =
     typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      document.documentElement.dataset.reduceMotion === "true");
 
   if (!doc.startViewTransition || reducedMotion) {
     onSwap(target);
@@ -60,7 +61,6 @@ export function transitionEnvironment({
     Math.max(y, window.innerHeight - y),
   );
 
-  // Ensure background immediately reflects dark studio/aubergine before snapshot
   document.documentElement.style.backgroundColor = target === "ubuntu" ? "#130716" : "#090a0c";
 
   const transition = doc.startViewTransition(() => {
@@ -71,17 +71,33 @@ export function transitionEnvironment({
 
   transition.ready
     .then(() => {
+      // Old environment scales back slightly with soft depth blur
+      document.documentElement.animate(
+        {
+          transform: ["scale(1)", "scale(0.965)"],
+          opacity: [1, 0.72],
+          filter: ["blur(0px)", "blur(3px)"],
+        },
+        {
+          duration: 520,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          pseudoElement: "::view-transition-old(root)",
+        },
+      );
+
+      // Incoming environment expands forward from trigger origin
       document.documentElement.animate(
         {
           clipPath: [
             `circle(0px at ${x}px ${y}px)`,
             `circle(${maxRadius}px at ${x}px ${y}px)`,
           ],
-          transform: ["scale(0.985)", "scale(1)"],
+          transform: ["scale(1.028)", "scale(1)"],
+          opacity: [0.65, 1],
         },
         {
-          duration: 640,
-          easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+          duration: 580,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
           pseudoElement: "::view-transition-new(root)",
         },
       );

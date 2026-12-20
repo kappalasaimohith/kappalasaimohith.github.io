@@ -16,26 +16,26 @@
 @font-face {
   font-family: "Instrument Serif Fallback";
   src: local("Georgia"), local("Times New Roman");
-  size-adjust: 88%;
-  ascent-override: 96%;
-  descent-override: 22%;
+  size-adjust: 80%;
+  ascent-override: 104%;
+  descent-override: 26%;
   line-gap-override: 0%;
 }
 
 @font-face {
   font-family: "Inter Fallback";
   src: local("Segoe UI"), local("Roboto"), local("Arial");
-  size-adjust: 100%;
-  ascent-override: 92%;
-  descent-override: 22%;
+  size-adjust: 99%;
+  ascent-override: 93%;
+  descent-override: 23%;
   line-gap-override: 0%;
 }
 
 @font-face {
   font-family: "JetBrains Mono Fallback";
   src: local("Consolas"), local("Courier New"), local("monospace");
-  size-adjust: 98%;
-  ascent-override: 96%;
+  size-adjust: 96%;
+  ascent-override: 97%;
   descent-override: 24%;
   line-gap-override: 0%;
 }

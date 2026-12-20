@@ -434,6 +434,8 @@
 }
 
 .skills-mode-switch button {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -444,11 +446,23 @@
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--text-secondary);
-  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+  transition: color var(--dur-fast) var(--ease-editorial);
+}
+
+.skills-mode-switch button > :not(.skills-mode-pill) {
+  position: relative;
+  z-index: 1;
+}
+
+.skills-mode-pill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
 }
 
 .skills-mode-switch button.is-active {
-  background: var(--accent);
   color: var(--accent-ink);
   font-weight: 600;
 }
@@ -1459,6 +1473,79 @@
 .archive-live-wrap {
   margin-top: 14px;
   max-width: 780px;
+}
+
+/* Interactive RLS & Container Isolation Mini-Probes */
+.mini-probe-bar {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px dashed var(--accent-border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mini-probe-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.mini-probe-head > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mini-probe-complete {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.mini-probe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mini-probe-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-pill);
+  background: var(--bg-primary);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-secondary);
+  transition: border-color var(--dur-fast) var(--ease-editorial), color var(--dur-fast) var(--ease-editorial);
+}
+
+.mini-probe-btn:hover {
+  border-color: var(--accent-border);
+  color: var(--text-primary);
+}
+
+.mini-probe-btn.is-tested {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.mini-probe-result {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-primary);
 }
 
 @media (max-width: 600px) {
