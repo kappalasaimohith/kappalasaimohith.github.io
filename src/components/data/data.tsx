@@ -2,7 +2,7 @@ import { FaLinkedin, FaGithub, FaInstagram, FaDiscord } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 
 /* =========================
-   BASIC INFO (Verified via Resume)
+   BASIC INFO
 ========================= */
 export const info = {
   greeting: "HELLO, I'M ",
@@ -20,7 +20,7 @@ export const about = [
   {
     about_me: `I’m a Computer Science graduate (B.Tech, JNTUGV) and Full-Stack Engineer focused on building scalable, high-performance web applications and practical AI workflows.
 My engineering work spans isolated Docker execution sandboxes, PostgreSQL Row Level Security (RLS), real-time WebSocket systems, and local LLM inference pipelines using Ollama (LLaMA 3.2B).
-Outside of building products, I’ve solved 700+ algorithmic problems across LeetCode (Max Rating: 1828) and Codeforces (Max Rating: 1173), and I enjoy Linux tooling and chess.`,
+Outside of building products, I’ve solved 850+ algorithmic problems across LeetCode (Max Rating: 1828) and Codeforces (Max Rating: 1173), and I enjoy Linux tooling and chess.`,
   },
 ];
 
@@ -36,7 +36,7 @@ export const technologies = [
 ];
 
 /* =========================
-   EXPERIENCE (Verified via Resume & Ubuntu Profile)
+   EXPERIENCE
 ========================= */
 export const experiences = [
   {
@@ -84,7 +84,7 @@ export const experiences = [
 ];
 
 /* =========================
-   EDUCATION (Verified via Resume)
+   EDUCATION
 ========================= */
 export const education = [
   {
@@ -114,12 +114,12 @@ export const education = [
 ];
 
 /* =========================
-   ACHIEVEMENTS & PROFILES (Verified via Resume)
+   ACHIEVEMENTS & PROFILES
 ========================= */
 export const achievements = [
   {
     kicker: "ALGORITHMS & DSA",
-    metric: "700+",
+    metric: "850+",
     title: "Competitive Programming Problems Solved",
     detail: "LeetCode Max Rating: 1828 · Codeforces Max Rating: 1173",
   },
@@ -278,7 +278,7 @@ export const projects = [
 ];
 
 /* =========================
-   SKILLS (Verified via Resume & Projects)
+   SKILLS
 ========================= */
 export const skillCategories = [
   {

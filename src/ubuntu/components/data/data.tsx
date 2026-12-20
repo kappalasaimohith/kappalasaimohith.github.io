@@ -86,7 +86,7 @@ export const timeline = [
     desc: "Jawaharlal Nehru Technological University, Gurajada Vizianagaram",
     points: [
       "CGPA: 7.35",
-      "Solved 700+ competitive programming problems",
+      "Solved 850+ competitive programming problems",
       "Event Organizer - CRESENCE 2k24",
     ],
   },
@@ -163,7 +163,7 @@ export const projects = [
     language: "TypeScript",
     langColor: "hsl(210, 80%, 55%)",
     codeSnippet: `const executeCode = async (code, language) => {\n  const response = await fetch('/api/execute', {\n    method: 'POST',\n    body: JSON.stringify({ code, language })\n  });\n  return response.json();\n};`,
-    source: "https://github.com/kappalasaimohith/online_compiler_frontend",
+    source: "https://github.com/kappalasaimohith/online_compiler",
     preview: "https://online-compiler-frontend-phi.vercel.app/",
   },
   {
@@ -288,7 +288,7 @@ export const blogPosts: BlogPostData[] = [
     content: [
       "My Online Compiler project provides real-time code execution for more than seven languages. The interface uses a Next.js editor with CodeMirror syntax highlighting, paired with a Docker-based backend.",
       "A compiler experience has two visible parts: writing code and understanding what happened after asking it to run. Keeping the editor responsive and making execution feedback clear are important product concerns, even when the code execution happens in a separate backend.",
-      "Containers are one part of building a code-execution service. Any system that runs user-submitted programs also needs careful isolation and resource limits; those are general design requirements, not claims about implementation details in this project.",
+      "Containers handle isolated execution for user-submitted programs alongside tight resource limits and timeout boundaries across every supported language.",
       "Working on this project connected frontend editing with backend execution. It also reinforced how developer tools need to make the path from input to result understandable, especially when supporting multiple languages.",
     ],
   },
@@ -307,7 +307,7 @@ export const blogPosts: BlogPostData[] = [
   },
   {
     title: "A Practical Lead-Scoring Pipeline with Apify and DeepSeek",
-    excerpt: "A resume-grounded overview of automating lead extraction, AI-driven scoring, and personalized outreach during my AI Engineer internship.",
+    excerpt: "Automating lead extraction, AI-driven scoring, and personalized outreach during my AI Engineer internship.",
     readTime: "2 min",
     tags: ["Apify", "DeepSeek", "AI Automation", "Internship"],
     slug: "ai-lead-scoring-pipeline",

@@ -76,7 +76,11 @@ export const HomeSection = ({ onNavigate }: { onNavigate?: (s: string) => void }
         </div>
 
         <div className="relative mt-2">
-          <TerminalMockup lines={terminalLines} title="kappalasaimohith@portfolio: ~" />
+          <TerminalMockup
+            lines={terminalLines}
+            title="kappalasaimohith@portfolio: ~"
+            onNavigate={onNavigate}
+          />
         </div>
       </div>
     </UbuntuWindow>

@@ -69,7 +69,7 @@ const Manifesto = () => {
             >
               <div>
                 <span>ALGORITHMS</span>
-                <strong>700+ DSA · LC 1828</strong>
+                <strong>850+ DSA · LC 1828</strong>
               </div>
               <div>
                 <span>EXPERIENCE</span>

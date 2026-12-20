@@ -35,10 +35,10 @@ const craftPillars = [
   },
   {
     id: "04",
-    title: "Stay sharp through 700+ algorithmic problems & chess",
+    title: "Stay sharp through 850+ algorithmic problems & chess",
     subtitle: "LeetCode (Max 1828), Codeforces (Max 1173), and Linux tooling",
     detail:
-      "Solving 700+ problems across LeetCode and Codeforces alongside exploring Linux, C++, CMake, and chess keeps my debugging instincts calm, methodical, and grounded in fundamentals.",
+      "Solving 850+ problems across LeetCode and Codeforces alongside exploring Linux, C++, CMake, and chess keeps my debugging instincts calm, methodical, and grounded in fundamentals.",
   },
 ];
 
@@ -193,7 +193,7 @@ const About = () => {
                       </div>
                       <div>
                         <dt>COMPETITIVE DSA</dt>
-                        <dd>700+ Problems · LeetCode 1828 · Codeforces 1173</dd>
+                        <dd>850+ Problems · LeetCode 1828 · Codeforces 1173</dd>
                       </div>
                     </dl>
 
@@ -261,15 +261,15 @@ const About = () => {
                 local LLaMA 3.2B inference via Ollama.
               </p>
               <p>
-                Outside product engineering, I’ve solved 700+ algorithmic challenges across LeetCode
+                Outside product engineering, I’ve solved 850+ algorithmic challenges across LeetCode
                 and Codeforces, organized CRESENCE 2k24 for 80+ participants, explore Linux and shell
                 tooling, and play chess. Learning by building—and debugging to root cause—drives how
                 I grow.
               </p>
             </motion.div>
 
-            {/* Verified Achievements Strip */}
-            <div className="achievements-grid" aria-label="Verified achievements">
+            {/* Achievements Strip */}
+            <div className="achievements-grid" aria-label="Key achievements">
               {achievements.map((item, idx) => (
                 <motion.article
                   key={item.title}

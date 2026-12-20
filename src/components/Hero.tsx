@@ -539,7 +539,7 @@ const Hero = ({ onOpenCommand, onOpenTerminal }: HeroProps) => {
                 </div>
                 <div>
                   <small>DSA · OFF-SCREEN</small>
-                  <span>700+ Solved (LC 1828) · Chess</span>
+                  <span>850+ Solved (LC 1828) · Chess</span>
                 </div>
               </div>
 
@@ -547,7 +547,7 @@ const Hero = ({ onOpenCommand, onOpenTerminal }: HeroProps) => {
                 <div className="console-simple-summary">
                   <p>
                     Simple view active — terminal overlays and mini-games are paused. Jump straight
-                    to verified work, experience, or résumé links in one click.
+                    to selected work, experience, or résumé links in one click.
                   </p>
                   <div className="console-simple-links">
                     <a

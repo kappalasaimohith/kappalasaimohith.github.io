@@ -370,7 +370,7 @@ const Skills = () => {
                               : ["Django", "Ant Design"].includes(selectedSkill)
                                 ? "Applied in full-stack recruitment platform engineering at GA Digital Solutions."
                                 : ["C/C++", "Java", "CMake", "Google Test (gtest)", "Linux", "Shell Scripting"].includes(selectedSkill)
-                                  ? "Core systems, Linux tooling, unit testing, and 700+ DSA problem solving."
+                                  ? "Core systems, Linux tooling, unit testing, and 850+ DSA problem solving."
                                   : "Applied across core development workflows and tooling."}
                         </span>
                       )}

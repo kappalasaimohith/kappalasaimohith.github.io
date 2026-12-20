@@ -195,14 +195,14 @@ const Experience = () => {
           </div>
         </div>
 
-        {/* Academic Background Ledger (Verified from Resume) */}
+        {/* Academic Background Ledger */}
         <div id="education" className="education-ledger">
           <div className="education-ledger-head">
             <span className="archive-kicker">
               <GraduationCap size={14} aria-hidden="true" />
               <span>EDUCATION &amp; ACADEMIC TIMELINE</span>
             </span>
-            <span className="section-meta-tag">VERIFIED CREDENTIALS</span>
+            <span className="section-meta-tag">ACADEMIC CREDENTIALS</span>
           </div>
 
           <div className="education-grid">

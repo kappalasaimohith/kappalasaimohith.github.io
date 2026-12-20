@@ -905,7 +905,7 @@
   color: var(--text-secondary);
 }
 
-/* Dossier Coding Profiles & Verified Achievements */
+/* Dossier Coding Profiles & Achievements */
 .dossier-profiles {
   display: flex;
   flex-direction: column;

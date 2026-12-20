@@ -231,7 +231,7 @@ export function executeTerminalCommand(
       lines: [
         "drwxr-xr-x  projects/       (Online Compiler, VMS, Edit Sync, +5 archive)",
         "drwxr-xr-x  experience/     (TCS ASE, Suproc AI Intern, GA Digital Intern)",
-        "drwxr-xr-x  blog/           (4 verified engineering articles)",
+        `drwxr-xr-x  blog/           (${allBlogPosts.length} engineering articles)`,
         "-rw-r--r--  Sai_Mohith_Kappala_Resume.pdf",
         "-rw-------  .secrets        (hint: try `cat .secrets`)",
       ],
@@ -242,7 +242,7 @@ export function executeTerminalCommand(
     unlockAchievement("secret_hunter");
     return {
       lines: [
-        `700+ algorithmic problems solved (LC ${1828} · CF ${1173}), Linux tooling, and Chess.com (@${chessProfile.username}).`,
+        `850+ algorithmic problems solved (LC ${1828} · CF ${1173}), Linux tooling, and Chess.com (@${chessProfile.username}).`,
       ],
     };
   }
@@ -436,7 +436,7 @@ export function executeTerminalCommand(
     case "achievements":
       return {
         lines: [
-          "700+ DSA problems · LeetCode Max Rating 1828 · Codeforces 1173 · CRESENCE 2k24 Organizer · Project Expo 2nd Prize",
+          "850+ DSA problems · LeetCode Max Rating 1828 · Codeforces 1173 · CRESENCE 2k24 Organizer · Project Expo 2nd Prize",
         ],
       };
 

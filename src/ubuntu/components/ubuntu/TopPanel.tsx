@@ -2,6 +2,7 @@ import { Wifi, Volume2, Search, Power, Settings, LogOut, Moon, Sun } from "lucid
 import { useEffect, useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { dockItems } from "../data/data";
+import { UBUNTU_SPRINGS, useUbuntuReducedMotion } from "@/motion";
 
 interface TopPanelProps {
   isDarkMode?: boolean;
@@ -28,6 +29,8 @@ export const TopPanel = ({
   const wifiRef = useRef<HTMLDivElement>(null);
   const volumeRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useUbuntuReducedMotion();
+  const snappy = reduceMotion ? { duration: 0.12 } : UBUNTU_SPRINGS.snappy;
 
   const [batteryLevel] = useState<number>(100);
   const [connectionType, setConnectionType] = useState<string>("online");
@@ -116,10 +119,11 @@ export const TopPanel = ({
           <AnimatePresence>
             {isSearchOpen && (
               <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.2 }}
+                style={{ transformOrigin: "top right" }}
+                initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: -6 }}
+                animate={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: -4 }}
+                transition={snappy}
                 className="absolute top-10 right-2 w-64 rounded-xl ubuntu-window-bg border border-border/50 shadow-2xl overflow-hidden z-50"
               >
                 <div className="p-2 space-y-2">
@@ -271,10 +275,11 @@ export const TopPanel = ({
           <AnimatePresence>
             {isProfileOpen && (
               <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.2 }}
+                style={{ transformOrigin: "top right" }}
+                initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: -6 }}
+                animate={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: -4 }}
+                transition={snappy}
                 className="absolute top-10 right-0 w-48 rounded-xl ubuntu-window-bg border border-border/50 shadow-2xl overflow-hidden z-50"
               >
                 <div className="p-3 border-b border-border/50 flex items-center gap-3">
