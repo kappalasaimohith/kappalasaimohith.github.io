@@ -88,6 +88,8 @@ const Manifesto = () => {
                   src="/images/studio-abstract.jpg"
                   alt="Architectural sculptural composition symbolizing modular systems engineering"
                   aspect="4 / 5"
+                  width={1024}
+                  height={1024}
                   zoomScale={1.16}
                   yRange={22}
                 />

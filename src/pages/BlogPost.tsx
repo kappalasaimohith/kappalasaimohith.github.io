@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 import {
   ArrowLeft,
   ArrowRight,
@@ -28,7 +32,7 @@ const BlogPost = ({ onOpenCommand }: BlogPostProps) => {
   const { slug } = useParams();
   const post = slug ? getBlogPostBySlug(slug) : undefined;
   const articleRef = useRef<HTMLElement>(null);
-  const [readProgress, setReadProgress] = useState(0);
+  const progressPctRef = useRef<HTMLSpanElement>(null);
   const [activeHeading, setActiveHeading] = useState<string>("");
   const [copiedLink, setCopiedLink] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -42,24 +46,26 @@ const BlogPost = ({ onOpenCommand }: BlogPostProps) => {
     published: post?.date,
   });
 
-  // Reading progress indicator
+  // Reading progress driven via GSAP ScrollTrigger without per-frame React re-renders
   useEffect(() => {
-    const updateProgress = () => {
-      const el = articleRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const total = Math.max(el.offsetHeight - window.innerHeight * 0.65, 1);
-      const passed = Math.min(Math.max(-rect.top + window.innerHeight * 0.25, 0), total);
-      setReadProgress(Math.round((passed / total) * 100));
-    };
-
-    updateProgress();
-    window.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("resize", updateProgress);
-    return () => {
-      window.removeEventListener("scroll", updateProgress);
-      window.removeEventListener("resize", updateProgress);
-    };
+    const el = articleRef.current;
+    if (!el) return;
+    let lastPct = -1;
+    const trigger = ScrollTrigger.create({
+      trigger: el,
+      start: "top 75%",
+      end: "bottom 65%",
+      onUpdate: (self) => {
+        const pct = Math.round(self.progress * 100);
+        if (pct !== lastPct) {
+          lastPct = pct;
+          if (progressPctRef.current) {
+            progressPctRef.current.textContent = `${pct}%`;
+          }
+        }
+      },
+    });
+    return () => trigger.kill();
   }, [slug]);
 
   // Table of Contents scroll-spy
@@ -239,7 +245,7 @@ const BlogPost = ({ onOpenCommand }: BlogPostProps) => {
                 <div className="toc-sticky">
                   <div className="toc-head">
                     <span>ON THIS PAGE</span>
-                    <span className="toc-progress">{readProgress}%</span>
+                    <span ref={progressPctRef} className="toc-progress">0%</span>
                   </div>
                   <nav className="toc-nav">
                     {post.toc.map((item) => {

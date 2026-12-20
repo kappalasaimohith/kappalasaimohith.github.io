@@ -125,9 +125,23 @@ const quickPrompts = ["philosophy", "compiler", "interview", "chess"];
 const heroRoles = [
   "FULL-STACK DEVELOPER & SOFTWARE ENGINEER",
   "DOCKER RUNTIME & SYSTEMS ARCHITECT",
-  "POSTGRESQL & RLS SECURITY BUILDER",
   "APPLIED AI WORKFLOW ENGINEER",
 ];
+
+const formatIstTime = () => {
+  try {
+    const formatted = new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    }).format(new Date());
+    return `${formatted} IST`;
+  } catch {
+    return "UTC+05:30";
+  }
+};
 
 interface HeroProps {
   onOpenCommand?: () => void;
@@ -139,13 +153,15 @@ const Hero = ({ onOpenCommand }: HeroProps) => {
     "session initialized — type `help`, press Tab to autocomplete, or click a command below",
   ]);
   const [historyIndex, setHistoryIndex] = useState(-1);
-  const [localTime, setLocalTime] = useState("");
+  const [localTime, setLocalTime] = useState<string>(() => formatIstTime());
   const [typedOutput, setTypedOutput] = useState<{ lineIdx: number; text: string } | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const typingTimerRef = useRef<number | null>(null);
 
   const reduceMotion = useReducedMotion();
+  const isCompactViewport =
+    typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
   const { toggleTheme } = useTheme();
   const navigate = useNavigate();
 
@@ -202,22 +218,8 @@ const Hero = ({ onOpenCommand }: HeroProps) => {
   }, [reduceMotion]);
 
   useEffect(() => {
-    const updateClock = () => {
-      try {
-        const formatted = new Intl.DateTimeFormat("en-IN", {
-          timeZone: "Asia/Kolkata",
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-          hour12: false,
-        }).format(new Date());
-        setLocalTime(`${formatted} IST`);
-      } catch {
-        setLocalTime("UTC+05:30");
-      }
-    };
-    updateClock();
-    const interval = window.setInterval(updateClock, 1000);
+    setLocalTime(formatIstTime());
+    const interval = window.setInterval(() => setLocalTime(formatIstTime()), 1000);
     return () => window.clearInterval(interval);
   }, []);
 
@@ -362,10 +364,10 @@ const Hero = ({ onOpenCommand }: HeroProps) => {
         style={reduceMotion ? undefined : { x: spotlightX, y: spotlightY }}
       />
 
-      {/* Ambient Architectural Orbital Backdrop */}
+      {/* Ambient Architectural Orbital Backdrop (GPU CSS loop, hidden on mobile) */}
       <div className="hero-orbital-backdrop" aria-hidden="true">
         <svg viewBox="0 0 600 600" fill="none" className="hero-orbital-svg">
-          <motion.circle
+          <circle
             cx="300"
             cy="300"
             r="268"
@@ -373,11 +375,9 @@ const Hero = ({ onOpenCommand }: HeroProps) => {
             strokeOpacity="0.1"
             strokeWidth="1"
             strokeDasharray="6 10"
-            animate={reduceMotion ? undefined : { rotate: 360 }}
-            transition={{ duration: 90, repeat: Infinity, ease: "linear" }}
-            style={{ transformOrigin: "300px 300px" }}
+            className="orbital-ring-outer"
           />
-          <motion.circle
+          <circle
             cx="300"
             cy="300"
             r="196"
@@ -385,9 +385,7 @@ const Hero = ({ onOpenCommand }: HeroProps) => {
             strokeOpacity="0.22"
             strokeWidth="1"
             strokeDasharray="2 14"
-            animate={reduceMotion ? undefined : { rotate: -360 }}
-            transition={{ duration: 64, repeat: Infinity, ease: "linear" }}
-            style={{ transformOrigin: "300px 300px" }}
+            className="orbital-ring-inner"
           />
           <line x1="300" y1="10" x2="300" y2="590" stroke="currentColor" strokeOpacity="0.06" />
           <line x1="10" y1="300" x2="590" y2="300" stroke="currentColor" strokeOpacity="0.06" />
@@ -398,48 +396,52 @@ const Hero = ({ onOpenCommand }: HeroProps) => {
         {/* Stage 1: Coordinate Metadata & Scramble Decode */}
         <motion.div
           className="hero-meta-bar"
-          initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: EDITORIAL_EASE }}
+          initial={reduceMotion || isCompactViewport ? false : { y: 8 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 0.45, ease: EDITORIAL_EASE }}
         >
           <div className="hero-status">
             <span className="status-beacon" aria-hidden="true" />
             <TextScramble
               text="OPEN TO FULL-TIME ENGINEERING ROLES"
               trigger="mount"
-              durationMs={620}
+              durationMs={480}
             />
           </div>
           <div className="hero-coordinates">
-            <TextScramble text="SM® / FOLIO 2026" trigger="mount" durationMs={520} />
+            <TextScramble text="SM® / FOLIO 2026" trigger="mount" durationMs={440} />
             <span className="coord-sep" aria-hidden="true">·</span>
             <span>{localTime || "IST"}</span>
           </div>
         </motion.div>
 
-        {/* Stage 2: Zoom-Settle Character Kinetic Headline */}
+        {/* Stage 2: Zoom-Settle Character Kinetic Headline (no opacity:0 LCP blocking) */}
         <div className="hero-display-wrap">
           <h1 className="hero-display" aria-label={info.name}>
             <span className="hero-line-mask hero-line-first-drift">
-              <SplitText
-                text="SAI MOHITH"
-                mode="chars"
-                delay={0.08}
-                stagger={0.036}
-                zoom
-                className="hero-line"
-              />
+              {isCompactViewport || reduceMotion ? (
+                <span className="hero-line">SAI MOHITH</span>
+              ) : (
+                <SplitText
+                  text="SAI MOHITH"
+                  mode="chars"
+                  delay={0.04}
+                  stagger={0.025}
+                  zoom
+                  className="hero-line"
+                />
+              )}
             </span>
             <span className="hero-line-mask hero-line-second-drift">
               <motion.span
                 className="hero-line hero-line-second"
                 initial={
-                  reduceMotion
+                  reduceMotion || isCompactViewport
                     ? false
-                    : { y: "110%", rotateX: -24, scale: 1.12, skewY: 3 }
+                    : { y: "96%", rotateX: -18, scale: 1.08 }
                 }
-                animate={{ y: "0%", rotateX: 0, scale: 1, skewY: 0 }}
-                transition={{ duration: 1.05, delay: 0.38, ease: EDITORIAL_EASE }}
+                animate={{ y: "0%", rotateX: 0, scale: 1 }}
+                transition={{ duration: 0.72, delay: 0.16, ease: EDITORIAL_EASE }}
               >
                 <em className="hero-editorial-word">Kappala</em>
                 <span className="hero-dot" aria-hidden="true">.</span>
@@ -448,33 +450,26 @@ const Hero = ({ onOpenCommand }: HeroProps) => {
           </h1>
         </div>
 
-        {/* Stage 3: Rotating 3D Role + Narrative + Magnetic CTAs + 3D Studio Console */}
+        {/* Stage 3: Rotating 3D Role + Narrative (immediate LCP visibility) + CTAs + 3D Console */}
         <div className="hero-split">
           <div className="hero-narrative">
-            <motion.div
-              className="hero-role-kicker"
-              initial={reduceMotion ? false : { clipPath: "inset(0 100% 0 0)" }}
-              animate={{ clipPath: "inset(0 0% 0 0)" }}
-              transition={{ duration: 0.88, delay: 0.5, ease: EDITORIAL_EASE }}
-            >
+            <div className="hero-role-kicker">
               <KineticRoleRotator roles={heroRoles} />
-            </motion.div>
+            </div>
 
             <p className="hero-lead">
-              <SplitText
-                text="I build software from the system boundary up—Docker-isolated code execution, PostgreSQL Row Level Security, real-time WebSockets, and AI workflows grounded in real utility."
-                mode="words"
-                delay={0.54}
-                stagger={0.02}
-                italicWords={["system", "boundary", "real", "utility"]}
-              />
+              I build software from the <em className="editorial-italic">system</em>{" "}
+              <em className="editorial-italic">boundary</em> up—Docker-isolated code execution,
+              PostgreSQL Row Level Security, real-time WebSockets, and AI workflows grounded in{" "}
+              <em className="editorial-italic">real</em>{" "}
+              <em className="editorial-italic">utility</em>.
             </p>
 
             <motion.div
               className="hero-cta-row"
-              initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.82, delay: 0.82, ease: EDITORIAL_EASE }}
+              initial={reduceMotion || isCompactViewport ? false : { y: 12 }}
+              animate={{ y: 0 }}
+              transition={{ duration: 0.52, delay: 0.18, ease: EDITORIAL_EASE }}
             >
               <a
                 href="#projects"
@@ -515,12 +510,7 @@ const Hero = ({ onOpenCommand }: HeroProps) => {
               )}
             </motion.div>
 
-            <motion.div
-              className="hero-socials"
-              initial={reduceMotion ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.78 }}
-            >
+            <div className="hero-socials">
               {github && (
                 <a href={github} target="_blank" rel="noreferrer" data-cursor="GITHUB">
                   <Github size={14} aria-hidden="true" />
@@ -540,19 +530,19 @@ const Hero = ({ onOpenCommand }: HeroProps) => {
                 <span>{email}</span>
                 <ArrowUpRight size={12} aria-hidden="true" />
               </a>
-            </motion.div>
+            </div>
           </div>
 
           <motion.div
             className="hero-console-wrap"
             initial={
-              reduceMotion
+              reduceMotion || isCompactViewport
                 ? false
-                : { clipPath: "inset(14% 4% 14% 4% round 14px)", scale: 1.06, opacity: 0 }
+                : { scale: 1.03, y: 16 }
             }
-            animate={{ clipPath: "inset(0% 0% 0% 0% round 12px)", scale: 1, opacity: 1 }}
-            transition={{ duration: 0.96, delay: 0.42, ease: EDITORIAL_EASE }}
-            style={reduceMotion ? undefined : { rotateX, rotateY, transformPerspective: 1150 }}
+            animate={{ scale: 1, y: 0 }}
+            transition={{ duration: 0.64, delay: 0.2, ease: EDITORIAL_EASE }}
+            style={reduceMotion || isCompactViewport ? undefined : { rotateX, rotateY, transformPerspective: 1150 }}
           >
             <div className="studio-console">
               <div className="console-header">

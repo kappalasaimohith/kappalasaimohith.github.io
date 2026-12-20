@@ -73,15 +73,13 @@ const BlogCoverArt = ({ pattern, category }: BlogCoverArtProps) => {
             />
             <line x1="194" y1="66" x2="216" y2="66" stroke="var(--accent)" strokeWidth="1.5" />
             <line x1="194" y1="154" x2="216" y2="154" stroke="var(--signal)" strokeWidth="1.5" />
-            <motion.circle
+            <circle
               cx="125"
               cy="110"
               r="24"
               stroke="var(--accent)"
               strokeDasharray="4 4"
-              animate={reduceMotion ? undefined : { rotate: 360 }}
-              transition={{ duration: 36, repeat: Infinity, ease: "linear" }}
-              style={{ transformOrigin: "125px 110px" }}
+              className={reduceMotion ? undefined : "cover-svg-spin"}
             />
             <circle cx="125" cy="110" r="6" fill="var(--accent)" />
           </g>
@@ -100,16 +98,14 @@ const BlogCoverArt = ({ pattern, category }: BlogCoverArtProps) => {
               viewport={{ once: true }}
               transition={{ duration: 1.35, ease: EDITORIAL_EASE }}
             />
-            <motion.circle
+            <circle
               cx="240"
               cy="110"
               r="46"
               stroke="currentColor"
               strokeOpacity="0.28"
               strokeDasharray="3 5"
-              animate={reduceMotion ? undefined : { rotate: -360 }}
-              transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
-              style={{ transformOrigin: "240px 110px" }}
+              className={reduceMotion ? undefined : "cover-svg-spin-rev"}
             />
             <motion.polygon
               points="240,34 316,110 240,186 164,110"
@@ -157,14 +153,12 @@ const BlogCoverArt = ({ pattern, category }: BlogCoverArtProps) => {
               transition={{ duration: 1.25, delay: 0.28, ease: EDITORIAL_EASE }}
             />
             <line x1="240" y1="22" x2="240" y2="198" stroke="var(--accent)" strokeDasharray="4 4" />
-            <motion.circle
+            <circle
               cx="240"
               cy="110"
               r="7"
               fill="var(--accent)"
-              animate={reduceMotion ? undefined : { scale: [1, 1.28, 1] }}
-              transition={{ duration: 4.2, repeat: Infinity, ease: "easeInOut" }}
-              style={{ transformOrigin: "240px 110px" }}
+              className={reduceMotion ? undefined : "cover-svg-pulse"}
             />
           </g>
         )}

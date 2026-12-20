@@ -4,14 +4,50 @@
    spacing, responsive layout, and kinetic choreography.
    ========================================================================== */
 
+@font-face {
+  font-family: "Space Grotesk Fallback";
+  src: local("Segoe UI"), local("Roboto"), local("Arial");
+  size-adjust: 101%;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Instrument Serif Fallback";
+  src: local("Georgia"), local("Times New Roman");
+  size-adjust: 88%;
+  ascent-override: 96%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Segoe UI"), local("Roboto"), local("Arial");
+  size-adjust: 100%;
+  ascent-override: 92%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "JetBrains Mono Fallback";
+  src: local("Consolas"), local("Courier New"), local("monospace");
+  size-adjust: 98%;
+  ascent-override: 96%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
 :root {
   color-scheme: dark;
 
   /* Typography */
-  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
-  --font-editorial: "Instrument Serif", Georgia, serif;
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Space Grotesk", "Space Grotesk Fallback", system-ui, -apple-system, sans-serif;
+  --font-editorial: "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
+  --font-sans: "Inter", "Inter Fallback", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, SFMono-Regular, monospace;
 
   /* Surfaces (Dark — Obsidian Atelier) */
   --bg-primary: #090a0c;

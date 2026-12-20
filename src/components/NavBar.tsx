@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 import {
   ArrowUpRight,
   Command,
@@ -40,19 +44,25 @@ const NavBar = ({ onOpenCommand }: NavBarProps) => {
   const isProject = location.pathname.startsWith("/projects");
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 24);
-      if (
-        isHome &&
-        window.innerHeight + window.scrollY >=
-          document.documentElement.scrollHeight - 48
-      ) {
-        setActiveSection("contact");
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        start: 24,
+        end: "max",
+        onEnter: () => setScrolled(true),
+        onLeaveBack: () => setScrolled(false),
+        onRefresh: (self) => setScrolled(self.scroll() > 24),
+      });
+
+      if (isHome) {
+        ScrollTrigger.create({
+          trigger: document.documentElement,
+          start: "bottom-=48 bottom",
+          end: "bottom bottom",
+          onEnter: () => setActiveSection("contact"),
+        });
       }
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    });
+    return () => ctx.revert();
   }, [isHome]);
 
   useEffect(() => {

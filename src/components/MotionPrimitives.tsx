@@ -43,10 +43,29 @@ export const SplitText = ({
   zoom = false,
 }: SplitTextProps) => {
   const reduceMotion = useReducedMotion();
+  const isCompactViewport =
+    typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
   const Tag = as;
   const tokens = mode === "chars" ? text.split("") : text.split(" ");
 
-  if (reduceMotion) {
+  if (reduceMotion || isCompactViewport) {
+    if (mode === "words" && italicWords.length > 0) {
+      return (
+        <Tag className={className}>
+          {tokens.map((token, idx) => {
+            const isItalic = italicWords.some(
+              (w) => token.toLowerCase().replace(/[.,!?—–]/g, "") === w.toLowerCase(),
+            );
+            return (
+              <span key={`${token}-${idx}`}>
+                {isItalic ? <em className="editorial-italic">{token}</em> : token}
+                {idx < tokens.length - 1 ? " " : ""}
+              </span>
+            );
+          })}
+        </Tag>
+      );
+    }
     return <Tag className={className}>{text}</Tag>;
   }
 
@@ -128,12 +147,17 @@ export const TextScramble = ({
 }: TextScrambleProps) => {
   const reduceMotion = useReducedMotion();
   const ref = useRef<HTMLSpanElement>(null);
+  const displayRef = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.4 });
-  const [display, setDisplay] = useState(text);
   const rafRef = useRef<number | null>(null);
 
   const runScramble = () => {
-    if (reduceMotion) return;
+    const target = displayRef.current;
+    if (reduceMotion || !target) return;
+    if (typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches) {
+      target.textContent = text;
+      return;
+    }
     if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
     const start = performance.now();
 
@@ -153,12 +177,14 @@ export const TextScramble = ({
           out += SCRAMBLE_GLYPHS[(i + Math.floor(elapsed / 42)) % SCRAMBLE_GLYPHS.length];
         }
       }
-      setDisplay(out);
+      if (displayRef.current) {
+        displayRef.current.textContent = out;
+      }
 
       if (progress < 1) {
         rafRef.current = window.requestAnimationFrame(frame);
-      } else {
-        setDisplay(text);
+      } else if (displayRef.current) {
+        displayRef.current.textContent = text;
       }
     };
 
@@ -181,7 +207,9 @@ export const TextScramble = ({
       onMouseEnter={trigger === "hover" ? runScramble : undefined}
       aria-label={text}
     >
-      {display}
+      <span ref={displayRef} aria-hidden="true">
+        {text}
+      </span>
     </span>
   );
 };
@@ -203,6 +231,10 @@ export const KineticRoleRotator = ({
 }: KineticRoleRotatorProps) => {
   const [index, setIndex] = useState(0);
   const reduceMotion = useReducedMotion();
+  const longestRole = roles.reduce(
+    (longest, current) => (current.length > longest.length ? current : longest),
+    roles[0] ?? "",
+  );
 
   useEffect(() => {
     if (reduceMotion || roles.length <= 1) return;
@@ -218,14 +250,18 @@ export const KineticRoleRotator = ({
 
   return (
     <span className={`kinetic-role-viewport ${className}`} style={{ perspective: 800 }}>
-      <AnimatePresence mode="wait">
+      {/* Invisible longest-role sizer locks container height so wrapping roles never cause CLS */}
+      <span className="kinetic-role-sizer" aria-hidden="true">
+        {longestRole}
+      </span>
+      <AnimatePresence mode="sync" initial={false}>
         <motion.span
           key={roles[index]}
           className="kinetic-role-item"
           initial={{ y: "85%", rotateX: -65, opacity: 0 }}
           animate={{ y: "0%", rotateX: 0, opacity: 1 }}
           exit={{ y: "-85%", rotateX: 65, opacity: 0 }}
-          transition={{ duration: 0.48, ease: EDITORIAL_EASE }}
+          transition={{ duration: 0.42, ease: EDITORIAL_EASE }}
         >
           {roles[index]}
         </motion.span>
@@ -254,8 +290,10 @@ export const ZoomReveal = ({
   grayscaleTransition = false,
 }: ZoomRevealProps) => {
   const reduceMotion = useReducedMotion();
+  const isCompactViewport =
+    typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
 
-  if (reduceMotion) {
+  if (reduceMotion || isCompactViewport) {
     return <div className={className}>{children}</div>;
   }
 
@@ -297,6 +335,8 @@ interface ParallaxMediaProps {
   alt: string;
   className?: string;
   aspect?: string;
+  width?: number;
+  height?: number;
   zoomScale?: number;
   yRange?: number;
   priority?: boolean;
@@ -307,12 +347,16 @@ export const ParallaxMedia = ({
   alt,
   className = "",
   aspect = "16 / 9",
+  width,
+  height,
   zoomScale = 1.18,
   yRange = 28,
   priority = false,
 }: ParallaxMediaProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
+  const isCompactViewport =
+    typeof window !== "undefined" && window.matchMedia("(max-width: 899px)").matches;
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -331,10 +375,12 @@ export const ParallaxMedia = ({
       <motion.img
         src={src}
         alt={alt}
+        width={width}
+        height={height}
         loading={priority ? "eager" : "lazy"}
         decoding="async"
         className="parallax-media-img"
-        style={reduceMotion ? undefined : { y, scale }}
+        style={reduceMotion || isCompactViewport ? undefined : { y, scale }}
       />
     </div>
   );
@@ -370,23 +416,18 @@ interface ScrollIlluminatedTextProps {
   className?: string;
 }
 
-export const ScrollIlluminatedText = ({
+const ScrollIlluminatedTextDesktop = ({
   text,
   italicWords = [],
   className = "",
 }: ScrollIlluminatedTextProps) => {
   const containerRef = useRef<HTMLParagraphElement>(null);
-  const reduceMotion = useReducedMotion();
   const words = text.split(" ");
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start 85%", "center 45%"],
   });
-
-  if (reduceMotion) {
-    return <p className={className}>{text}</p>;
-  }
 
   return (
     <p ref={containerRef} className={className}>
@@ -410,6 +451,43 @@ export const ScrollIlluminatedText = ({
   );
 };
 
+export const ScrollIlluminatedText = ({
+  text,
+  italicWords = [],
+  className = "",
+}: ScrollIlluminatedTextProps) => {
+  const reduceMotion = useReducedMotion();
+  const isCompactViewport =
+    typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
+
+  if (reduceMotion || isCompactViewport) {
+    const words = text.split(" ");
+    return (
+      <p className={className}>
+        {words.map((word, idx) => {
+          const isItalic = italicWords.some(
+            (w) => word.toLowerCase().replace(/[.,!?—–]/g, "") === w.toLowerCase(),
+          );
+          return (
+            <span key={`${word}-${idx}`}>
+              {isItalic ? <em className="editorial-italic">{word}</em> : word}
+              {idx < words.length - 1 ? " " : ""}
+            </span>
+          );
+        })}
+      </p>
+    );
+  }
+
+  return (
+    <ScrollIlluminatedTextDesktop
+      text={text}
+      italicWords={italicWords}
+      className={className}
+    />
+  );
+};
+
 /* ==========================================================================
    RULE DRAW, CLIP REVEAL & TILT SPOTLIGHT
    ========================================================================== */
@@ -421,11 +499,16 @@ interface RuleDrawProps {
 
 export const RuleDraw = ({ className = "section-rule", delay = 0 }: RuleDrawProps) => {
   const reduceMotion = useReducedMotion();
+  const isCompactViewport =
+    typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
+  if (reduceMotion || isCompactViewport) {
+    return <span className={className} aria-hidden="true" />;
+  }
   return (
     <motion.span
       className={className}
       aria-hidden="true"
-      initial={reduceMotion ? false : { scaleX: 0 }}
+      initial={{ scaleX: 0 }}
       whileInView={{ scaleX: 1 }}
       viewport={{ once: true, amount: 0.5 }}
       transition={{ duration: 1.05, delay, ease: EDITORIAL_EASE }}
@@ -448,6 +531,8 @@ export const ClipReveal = ({
   delay = 0,
 }: ClipRevealProps) => {
   const reduceMotion = useReducedMotion();
+  const isCompactViewport =
+    typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
 
   const initialClip =
     direction === "left"
@@ -456,7 +541,7 @@ export const ClipReveal = ({
         ? "inset(10% 6% 10% 6% round 12px)"
         : "inset(100% 0 0 0 round 12px)";
 
-  if (reduceMotion) {
+  if (reduceMotion || isCompactViewport) {
     return <div className={className}>{children}</div>;
   }
 
@@ -487,12 +572,11 @@ interface TiltSpotlightProps {
   intensity?: number;
 }
 
-export const TiltSpotlight = ({
+const TiltSpotlightDesktop = ({
   children,
   className = "",
   intensity = 3.6,
 }: TiltSpotlightProps) => {
-  const reduceMotion = useReducedMotion();
   const normX = useMotionValue(0);
   const normY = useMotionValue(0);
   const spotX = useMotionValue(50);
@@ -511,7 +595,7 @@ export const TiltSpotlight = ({
   const spotlightBg = useMotionTemplate`radial-gradient(420px circle at ${spotX}% ${spotY}%, var(--accent-soft), transparent 72%)`;
 
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (reduceMotion || e.pointerType !== "mouse") return;
+    if (e.pointerType !== "mouse") return;
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
@@ -527,10 +611,6 @@ export const TiltSpotlight = ({
     normY.set(0);
     spotOpacity.set(0);
   };
-
-  if (reduceMotion) {
-    return <div className={className}>{children}</div>;
-  }
 
   return (
     <motion.div
@@ -556,6 +636,27 @@ export const TiltSpotlight = ({
   );
 };
 
+export const TiltSpotlight = ({
+  children,
+  className = "",
+  intensity = 3.6,
+}: TiltSpotlightProps) => {
+  const reduceMotion = useReducedMotion();
+  const isTouchOrCompact =
+    typeof window !== "undefined" &&
+    window.matchMedia("(max-width: 899px), (pointer: coarse)").matches;
+
+  if (reduceMotion || isTouchOrCompact) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <TiltSpotlightDesktop className={className} intensity={intensity}>
+      {children}
+    </TiltSpotlightDesktop>
+  );
+};
+
 /* ==========================================================================
    VELOCITY MARQUEE — SCROLL-SPEED & SKEW REACTIVE TICKER
    ========================================================================== */
@@ -572,6 +673,11 @@ export const VelocityMarquee = ({
   variant = "primary",
 }: VelocityMarqueeProps) => {
   const reduceMotion = useReducedMotion();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(containerRef, { amount: "some" });
+  const isCompactViewport =
+    typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
+
   const baseX = useMotionValue(0);
   const { scrollY } = useScroll();
   const scrollVelocity = useVelocity(scrollY);
@@ -582,7 +688,7 @@ export const VelocityMarquee = ({
   const directionFactor = useRef<number>(1);
 
   useAnimationFrame((_, delta) => {
-    if (reduceMotion) return;
+    if (reduceMotion || isCompactViewport || !inView) return;
     let moveBy = directionFactor.current * baseVelocity * (delta / 1000);
 
     const rawVel = scrollVelocity.get();
@@ -610,10 +716,14 @@ export const VelocityMarquee = ({
   );
 
   return (
-    <div className={`velocity-marquee is-${variant}`} aria-hidden="true">
+    <div
+      ref={containerRef}
+      className={`velocity-marquee is-${variant} ${isCompactViewport && !reduceMotion ? (baseVelocity < 0 ? "is-css-left" : "is-css-right") : ""}`}
+      aria-hidden="true"
+    >
       <motion.div
         className="marquee-track"
-        style={reduceMotion ? undefined : { x, skewX }}
+        style={reduceMotion || isCompactViewport ? undefined : { x, skewX }}
       >
         {row}
         {row}

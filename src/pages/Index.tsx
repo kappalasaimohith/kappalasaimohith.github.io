@@ -1,13 +1,7 @@
 import NavBar from "@/components/NavBar";
 import Hero from "@/components/Hero";
-import Manifesto from "@/components/Manifesto";
-import About from "@/components/About";
-import Projects from "@/components/Projects";
-import Skills from "@/components/Skills";
-import BlogPreview from "@/components/BlogPreview";
-import ContactSection from "@/components/Contact";
+import BelowFoldSections from "@/pages/BelowFoldSections";
 import Footer from "@/components/Footer";
-import Experience from "@/components/Experiences";
 import { RoutePage, VelocityMarquee } from "@/components/MotionPrimitives";
 
 interface IndexProps {
@@ -44,13 +38,7 @@ const Index = ({ onOpenCommand }: IndexProps) => {
             <VelocityMarquee items={marqueeDisciplines} baseVelocity={-3.4} variant="primary" />
             <VelocityMarquee items={marqueePrinciples} baseVelocity={2.4} variant="subtle" />
           </div>
-          <Manifesto />
-          <Projects />
-          <About />
-          <Experience />
-          <Skills />
-          <BlogPreview />
-          <ContactSection />
+          <BelowFoldSections />
         </main>
         <Footer />
       </div>

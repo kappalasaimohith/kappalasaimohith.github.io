@@ -8,25 +8,22 @@ gsap.registerPlugin(ScrollTrigger);
 
 const INTRO_SESSION_KEY = "sm-portfolio-intro-seen";
 
-const waitForInitialPaint = async () => {
-  if (document.fonts?.ready) {
-    await Promise.race([
-      document.fonts.ready,
-      new Promise((resolve) => window.setTimeout(resolve, 1100)),
-    ]);
+const shouldSkipCurtainOnBoot = () => {
+  if (typeof window === "undefined") return true;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
+  // Never block mobile / coarse-pointer / data-saver first paint with a fullscreen curtain
+  if (window.innerWidth < 768 || window.matchMedia("(pointer: coarse)").matches) return true;
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (conn?.saveData) return true;
+  try {
+    return window.sessionStorage.getItem(INTRO_SESSION_KEY) === "1";
+  } catch {
+    return true;
   }
 };
 
 const CinematicSystem = () => {
-  const [showIntro, setShowIntro] = useState(() => {
-    if (typeof window === "undefined") return false;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-    try {
-      return window.sessionStorage.getItem(INTRO_SESSION_KEY) !== "1";
-    } catch {
-      return false;
-    }
-  });
+  const [showIntro, setShowIntro] = useState(() => !shouldSkipCurtainOnBoot());
 
   const cursorRef = useRef<HTMLDivElement>(null);
   const cursorDotRef = useRef<HTMLDivElement>(null);
@@ -35,37 +32,58 @@ const CinematicSystem = () => {
   const curtainFillRef = useRef<HTMLDivElement>(null);
   const curtainStatusRef = useRef<HTMLDivElement>(null);
 
-  // Silky Lenis + GSAP ScrollTrigger synchronization
+  // Silky Lenis + GSAP ScrollTrigger synchronization (desktop fine-pointer only; native scroll on mobile)
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const useLenis =
+      !reducedMotion &&
+      window.innerWidth >= 900 &&
+      !window.matchMedia("(pointer: coarse)").matches;
 
     ScrollTrigger.config({ ignoreMobileResize: true });
 
-    const lenis = new Lenis({
-      lerp: reducedMotion ? 1 : 0.082,
-      wheelMultiplier: 0.95,
-      touchMultiplier: 1.4,
-      smoothWheel: !reducedMotion,
-      anchors: { offset: -78 },
-    });
+    let lenis: Lenis | null = null;
+    let rafTicker: ((time: number) => void) | null = null;
 
-    lenis.on("scroll", ScrollTrigger.update);
+    if (useLenis) {
+      lenis = new Lenis({
+        lerp: 0.082,
+        wheelMultiplier: 0.95,
+        touchMultiplier: 1.4,
+        smoothWheel: true,
+        anchors: { offset: -78 },
+      });
 
-    const rafTicker = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-    gsap.ticker.add(rafTicker);
-    gsap.ticker.lagSmoothing(0);
+      lenis.on("scroll", ScrollTrigger.update);
+
+      rafTicker = (time: number) => {
+        lenis?.raf(time * 1000);
+      };
+      gsap.ticker.add(rafTicker);
+      gsap.ticker.lagSmoothing(0);
+    }
 
     const onCustomScroll = (event: Event) => {
       const custom = event as CustomEvent<{ target: string | number; offset?: number }>;
       if (!custom.detail) return;
       const { target, offset = -78 } = custom.detail;
-      lenis.scrollTo(target, {
-        offset: typeof target === "number" ? 0 : offset,
-        duration: 1.15,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      });
+      if (lenis) {
+        lenis.scrollTo(target, {
+          offset: typeof target === "number" ? 0 : offset,
+          duration: 1.15,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        });
+        return;
+      }
+      if (typeof target === "number") {
+        window.scrollTo({ top: target, behavior: reducedMotion ? "auto" : "smooth" });
+      } else {
+        const el = document.querySelector<HTMLElement>(target);
+        if (el) {
+          const top = el.getBoundingClientRect().top + window.scrollY + offset;
+          window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion ? "auto" : "smooth" });
+        }
+      }
     };
 
     window.addEventListener("lenis-scroll-to", onCustomScroll);
@@ -88,80 +106,92 @@ const CinematicSystem = () => {
     return () => {
       window.removeEventListener("lenis-scroll-to", onCustomScroll);
       ctx.revert();
-      lenis.destroy();
-      gsap.ticker.remove(rafTicker);
+      if (lenis) lenis.destroy();
+      if (rafTicker) gsap.ticker.remove(rafTicker);
     };
   }, []);
 
-  // Snappy opening curtain sequence (first visit in session only)
+  // Snappy, non-font-blocking opening curtain sequence (desktop first visit only)
   useEffect(() => {
     if (!showIntro) return;
     let active = true;
     const counter = { val: 0 };
 
-    waitForInitialPaint().then(() => {
+    const dismiss = () => {
       if (!active) return;
-      gsap.to(counter, {
-        val: 100,
-        duration: 0.65,
-        ease: "power3.inOut",
-        onUpdate: () => {
-          if (!active) return;
-          const rounded = Math.round(counter.val);
-          if (curtainNumRef.current) {
-            curtainNumRef.current.textContent = String(rounded).padStart(3, "0");
-          }
-          if (curtainFillRef.current) {
-            curtainFillRef.current.style.transform = `scaleX(${rounded / 100})`;
-          }
-          if (curtainStatusRef.current) {
-            curtainStatusRef.current.setAttribute("aria-label", `Loading portfolio ${rounded}%`);
-          }
-        },
-        onComplete: () => {
-          if (!active) return;
-          try {
-            window.sessionStorage.setItem(INTRO_SESSION_KEY, "1");
-          } catch {
-            // Ignore storage restriction
-          }
-          const preloader = document.querySelector<HTMLElement>(".kinetic-curtain");
-          if (!preloader) {
-            setShowIntro(false);
-            return;
-          }
-          gsap
-            .timeline({
-              onComplete: () => {
-                if (active) setShowIntro(false);
-              },
-            })
-            .to(".kinetic-curtain-inner", {
-              y: -16,
-              opacity: 0,
-              duration: 0.26,
-              ease: "power2.in",
-            })
-            .to(
-              preloader,
-              {
-                clipPath: "inset(0 0 100% 0)",
-                duration: 0.68,
-                ease: "power4.inOut",
-              },
-              "-=0.05",
-            );
-        },
-      });
+      try {
+        window.sessionStorage.setItem(INTRO_SESSION_KEY, "1");
+      } catch {
+        // Ignore storage restriction
+      }
+      setShowIntro(false);
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") dismiss();
+    };
+    window.addEventListener("keydown", onKeyDown);
+
+    const tween = gsap.to(counter, {
+      val: 100,
+      duration: 0.34,
+      ease: "power3.inOut",
+      onUpdate: () => {
+        if (!active) return;
+        const rounded = Math.round(counter.val);
+        if (curtainNumRef.current) {
+          curtainNumRef.current.textContent = String(rounded).padStart(3, "0");
+        }
+        if (curtainFillRef.current) {
+          curtainFillRef.current.style.transform = `scaleX(${rounded / 100})`;
+        }
+        if (curtainStatusRef.current) {
+          curtainStatusRef.current.setAttribute("aria-label", `Loading portfolio ${rounded}%`);
+        }
+      },
+      onComplete: () => {
+        if (!active) return;
+        try {
+          window.sessionStorage.setItem(INTRO_SESSION_KEY, "1");
+        } catch {
+          // Ignore storage restriction
+        }
+        const preloader = document.querySelector<HTMLElement>(".kinetic-curtain");
+        if (!preloader) {
+          setShowIntro(false);
+          return;
+        }
+        gsap
+          .timeline({
+            onComplete: () => {
+              if (active) setShowIntro(false);
+            },
+          })
+          .to(".kinetic-curtain-inner", {
+            y: -12,
+            opacity: 0,
+            duration: 0.16,
+            ease: "power2.in",
+          })
+          .to(
+            preloader,
+            {
+              clipPath: "inset(0 0 100% 0)",
+              duration: 0.38,
+              ease: "power4.inOut",
+            },
+            "-=0.04",
+          );
+      },
     });
 
-    const safety = window.setTimeout(() => {
-      if (active) setShowIntro(false);
-    }, 2500);
+    const safety = window.setTimeout(dismiss, 1400);
 
     return () => {
       active = false;
+      tween.kill();
       window.clearTimeout(safety);
+      window.removeEventListener("keydown", onKeyDown);
     };
   }, [showIntro]);
 
@@ -285,6 +315,8 @@ const CinematicSystem = () => {
           className="kinetic-curtain"
           role="status"
           aria-label="Loading portfolio"
+          onClick={() => setShowIntro(false)}
+          title="Click or press Escape to skip"
         >
           <div className="kinetic-curtain-grid" aria-hidden="true" />
           <div className="kinetic-curtain-inner">

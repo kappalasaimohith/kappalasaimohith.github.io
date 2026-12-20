@@ -4,6 +4,7 @@ import { ArrowUpRight, Award, Plus } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { achievements, chessProfile, codingProfiles } from "@/components/data/data";
+import { fetchChessRatingsSafe, readCachedChessRatings } from "@/lib/chess";
 import { ClipReveal, RuleDraw, SplitText, TextScramble, ZoomReveal } from "@/components/MotionPrimitives";
 import { EDITORIAL_EASE } from "@/lib/motion";
 import BrandMonogram from "@/components/BrandMonogram";
@@ -43,31 +44,39 @@ const craftPillars = [
 
 const About = () => {
   const [activePillar, setActivePillar] = useState<string>("01");
-  const [chessRatings, setChessRatings] = useState(chessProfile.ratings);
+  const [chessRatings, setChessRatings] = useState(() => readCachedChessRatings().ratings);
   const sectionRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
     const controller = new AbortController();
-    fetch(`https://api.chess.com/pub/player/${chessProfile.username.toLowerCase()}/stats`, {
-      signal: controller.signal,
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!data) return;
-        setChessRatings((prev) => ({
-          rapid: data.chess_rapid?.last?.rating ?? prev.rapid,
-          rapidBest: data.chess_rapid?.best?.rating ?? prev.rapidBest,
-          blitz: data.chess_blitz?.last?.rating ?? prev.blitz,
-          bullet: data.chess_bullet?.last?.rating ?? prev.bullet,
-          daily: data.chess_daily?.last?.rating ?? prev.daily,
-          tacticsBest: data.tactics?.highest?.rating ?? prev.tacticsBest,
-        }));
-      })
-      .catch(() => {
-        // Silently keep verified fallback snapshot
+    let triggered = false;
+
+    const triggerFetch = () => {
+      if (triggered) return;
+      triggered = true;
+      fetchChessRatingsSafe(controller.signal).then((next) => {
+        if (next) setChessRatings(next);
       });
-    return () => controller.abort();
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          triggerFetch();
+        }
+      },
+      { rootMargin: "240px 0px" },
+    );
+
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      controller.abort();
+    };
   }, []);
 
   const { scrollYProgress } = useScroll({

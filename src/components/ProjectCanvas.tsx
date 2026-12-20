@@ -176,6 +176,8 @@ const ProjectCanvas = ({ slug, defaultView = "visual" }: ProjectCanvasProps) => 
                 <img
                   src={study.coverImage}
                   alt={study.coverAlt}
+                  width={1344}
+                  height={756}
                   loading="lazy"
                   decoding="async"
                   className="canvas-visual-img"

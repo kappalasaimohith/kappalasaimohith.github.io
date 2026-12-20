@@ -18,6 +18,16 @@ const UbuntuShell = () => {
   const { switchEnvironment } = usePortfolioEnvironment();
 
   useEffect(() => {
+    const fontLinkId = "ubuntu-fonts-stylesheet";
+    if (!document.getElementById(fontLinkId)) {
+      const link = document.createElement("link");
+      link.id = fontLinkId;
+      link.rel = "stylesheet";
+      link.href =
+        "https://fonts.googleapis.com/css2?family=Ubuntu+Mono:wght@400;700&family=Ubuntu:wght@400;500;700&display=swap";
+      document.head.appendChild(link);
+    }
+
     return () => {
       document.documentElement.classList.remove("dark");
       document.documentElement.dataset.theme = theme;

@@ -62,6 +62,8 @@ const RouteLoadingFallback = () => (
 const EditorialShell = () => {
   const [commandOpen, setCommandOpen] = useState(false);
   const location = useLocation();
+  const isCompactInitial =
+    typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
 
   return (
     <>
@@ -73,7 +75,7 @@ const EditorialShell = () => {
       <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
       <ErrorBoundary>
         <Suspense fallback={<RouteLoadingFallback />}>
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={!isCompactInitial}>
             <Routes location={location} key={location.pathname}>
               <Route
                 path="/"

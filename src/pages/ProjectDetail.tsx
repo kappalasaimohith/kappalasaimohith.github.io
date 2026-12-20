@@ -145,6 +145,8 @@ const ProjectDetail = ({ onOpenCommand }: ProjectDetailProps) => {
                     src={detail.coverImage}
                     alt={detail.coverAlt}
                     aspect="21 / 9"
+                    width={1344}
+                    height={756}
                     zoomScale={1.16}
                     yRange={28}
                     priority
