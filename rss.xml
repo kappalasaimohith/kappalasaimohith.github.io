@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Sai Mohith Kappala — Engineering Journal</title>
+    <link>https://kappalasaimohith.vercel.app/blog</link>
+    <description>Architecture notes, interview learnings, and full-stack engineering reflections.</description>
+    <language>en-us</language>
+    <item>
+      <title>Amazon Interview Experience – A Learning Journey</title>
+      <link>https://kappalasaimohith.vercel.app/blog/amazon-interview-experience</link>
+      <guid>https://kappalasaimohith.vercel.app/blog/amazon-interview-experience</guid>
+      <description>My Amazon interview experience covering three technical rounds, including HashMap and Doubly Linked List, scheduling and overlapping intervals, and Sliding Window problems, along with key learnings and areas for improvement.</description>
+      <pubDate>Tue, 05 May 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Isolating Untrusted Code Execution with Node.js &amp; Docker</title>
+      <link>https://kappalasaimohith.vercel.app/blog/docker-isolated-code-execution</link>
+      <guid>https://kappalasaimohith.vercel.app/blog/docker-isolated-code-execution</guid>
+      <description>Architectural notes from building Online Compiler—supporting real-time execution across seven languages inside isolated container environments.</description>
+      <pubDate>Sat, 14 Feb 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Enforcing Role Boundaries with PostgreSQL Row Level Security</title>
+      <link>https://kappalasaimohith.vercel.app/blog/postgres-row-level-security-rbac</link>
+      <guid>https://kappalasaimohith.vercel.app/blog/postgres-row-level-security-rbac</guid>
+      <description>How Visitor Management System enforces resident, guard, and admin boundaries directly at the database layer alongside an immutable audit trail.</description>
+      <pubDate>Wed, 28 Jan 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Designing Conflict-Free Collaborative Editing in React &amp; TypeScript</title>
+      <link>https://kappalasaimohith.vercel.app/blog/conflict-free-collaborative-editing</link>
+      <guid>https://kappalasaimohith.vercel.app/blog/conflict-free-collaborative-editing</guid>
+      <description>Structuring document state, deterministic undo/redo history, and responsive editor ergonomics for .md and .txt collaboration in Edit Sync.</description>
+      <pubDate>Fri, 19 Dec 2025 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Real-Time Messaging &amp; Offline Queuing with WebSockets</title>
+      <link>https://kappalasaimohith.vercel.app/blog/real-time-websocket-message-queues</link>
+      <guid>https://kappalasaimohith.vercel.app/blog/real-time-websocket-message-queues</guid>
+      <description>Notes from engineering direct and group messaging, live presence tracking, and offline delivery queues in Chat App.</description>
+      <pubDate>Sat, 08 Nov 2025 00:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

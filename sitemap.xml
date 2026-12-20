@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://kappalasaimohith.vercel.app/</loc></url>
+  <url><loc>https://kappalasaimohith.vercel.app/projects/online-compiler</loc></url>
+  <url><loc>https://kappalasaimohith.vercel.app/projects/visitor-management</loc></url>
+  <url><loc>https://kappalasaimohith.vercel.app/projects/edit-sync</loc></url>
+  <url><loc>https://kappalasaimohith.vercel.app/blog</loc></url>
+  <url><loc>https://kappalasaimohith.vercel.app/blog/amazon-interview-experience</loc></url>
+  <url><loc>https://kappalasaimohith.vercel.app/blog/conflict-free-collaborative-editing</loc></url>
+  <url><loc>https://kappalasaimohith.vercel.app/blog/docker-isolated-code-execution</loc></url>
+  <url><loc>https://kappalasaimohith.vercel.app/blog/postgres-row-level-security-rbac</loc></url>
+  <url><loc>https://kappalasaimohith.vercel.app/blog/real-time-websocket-message-queues</loc></url>
+</urlset>
