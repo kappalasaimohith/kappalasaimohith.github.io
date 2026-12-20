@@ -6,6 +6,7 @@ import { RoutePage, VelocityMarquee } from "@/components/MotionPrimitives";
 
 interface IndexProps {
   onOpenCommand?: () => void;
+  onOpenTerminal?: () => void;
 }
 
 const marqueeDisciplines = [
@@ -26,14 +27,14 @@ const marqueePrinciples = [
   "LINUX TOOLING",
 ];
 
-const Index = ({ onOpenCommand }: IndexProps) => {
+const Index = ({ onOpenCommand, onOpenTerminal }: IndexProps) => {
   return (
     <RoutePage>
       <div className="portfolio-root">
         <div className="grain-overlay" aria-hidden="true" />
-        <NavBar onOpenCommand={onOpenCommand} />
+        <NavBar onOpenCommand={onOpenCommand} onOpenTerminal={onOpenTerminal} />
         <main id="main-content">
-          <Hero onOpenCommand={onOpenCommand} />
+          <Hero onOpenCommand={onOpenCommand} onOpenTerminal={onOpenTerminal} />
           <div className="marquee-stack">
             <VelocityMarquee items={marqueeDisciplines} baseVelocity={-3.4} variant="primary" />
             <VelocityMarquee items={marqueePrinciples} baseVelocity={2.4} variant="subtle" />

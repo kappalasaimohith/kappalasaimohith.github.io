@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import BrandMonogram from "@/components/BrandMonogram";
+import { usePortfolioPreferences } from "@/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -11,6 +12,11 @@ const INTRO_SESSION_KEY = "sm-portfolio-intro-seen";
 const shouldSkipCurtainOnBoot = () => {
   if (typeof window === "undefined") return true;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
+  try {
+    if (window.localStorage.getItem("sm-reduce-motion") === "true") return true;
+  } catch {
+    // ignore storage errors
+  }
   // Never block mobile / coarse-pointer / data-saver first paint with a fullscreen curtain
   if (window.innerWidth < 768 || window.matchMedia("(pointer: coarse)").matches) return true;
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
@@ -32,11 +38,12 @@ const CinematicSystem = () => {
   const curtainFillRef = useRef<HTMLDivElement>(null);
   const curtainStatusRef = useRef<HTMLDivElement>(null);
 
+  const { reduceMotion } = usePortfolioPreferences();
+
   // Silky Lenis + GSAP ScrollTrigger synchronization (desktop fine-pointer only; native scroll on mobile)
   useEffect(() => {
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const useLenis =
-      !reducedMotion &&
+      !reduceMotion &&
       window.innerWidth >= 900 &&
       !window.matchMedia("(pointer: coarse)").matches;
 
@@ -76,12 +83,12 @@ const CinematicSystem = () => {
         return;
       }
       if (typeof target === "number") {
-        window.scrollTo({ top: target, behavior: reducedMotion ? "auto" : "smooth" });
+        window.scrollTo({ top: target, behavior: reduceMotion ? "auto" : "smooth" });
       } else {
         const el = document.querySelector<HTMLElement>(target);
         if (el) {
           const top = el.getBoundingClientRect().top + window.scrollY + offset;
-          window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion ? "auto" : "smooth" });
+          window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? "auto" : "smooth" });
         }
       }
     };
@@ -109,7 +116,7 @@ const CinematicSystem = () => {
       if (lenis) lenis.destroy();
       if (rafTicker) gsap.ticker.remove(rafTicker);
     };
-  }, []);
+  }, [reduceMotion]);
 
   // Snappy, non-font-blocking opening curtain sequence (desktop first visit only)
   useEffect(() => {
@@ -197,9 +204,8 @@ const CinematicSystem = () => {
 
   // Contextual custom cursor + delegated magnetic pull (fine pointers only)
   useEffect(() => {
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const finePointer = window.matchMedia("(pointer: fine)").matches;
-    if (!finePointer || reducedMotion) return;
+    if (!finePointer || reduceMotion) return;
 
     const cursor = cursorRef.current;
     const dot = cursorDotRef.current;
@@ -301,7 +307,7 @@ const CinematicSystem = () => {
       document.removeEventListener("mouseout", onMouseOut);
       document.documentElement.removeEventListener("mouseleave", onMouseLeaveWindow);
     };
-  }, []);
+  }, [reduceMotion]);
 
   return (
     <>

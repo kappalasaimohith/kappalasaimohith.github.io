@@ -1,72 +1,37 @@
+import {
+  EDITORIAL_EASE,
+  SNAPPY_EASE,
+  CINEMATIC_EXIT,
+  MOTION_SPRING,
+  MOTION_DURATION,
+  MOTION_STAGGER,
+  maskRevealVariants,
+  zoomRevealVariants,
+} from "@/motion/tokens";
 import type { Transition, Variants } from "framer-motion";
 
-export const EDITORIAL_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
-export const SNAPPY_EASE: [number, number, number, number] = [0.2, 0.8, 0.2, 1];
-export const CINEMATIC_EXIT: [number, number, number, number] = [0.7, 0, 0.84, 0];
-
-export const SPRING_SNAPPY: Transition = {
-  type: "spring",
-  stiffness: 380,
-  damping: 30,
+export {
+  EDITORIAL_EASE,
+  SNAPPY_EASE,
+  CINEMATIC_EXIT,
+  MOTION_STAGGER,
+  maskRevealVariants,
+  zoomRevealVariants,
 };
 
-export const SPRING_FLUID: Transition = {
-  type: "spring",
-  stiffness: 180,
-  damping: 24,
-  mass: 0.9,
-};
+export const SPRING_SNAPPY = MOTION_SPRING.snappy;
+export const SPRING_FLUID = MOTION_SPRING.fluid;
 
 export const MOTION_DUR = {
-  fast: 0.22,
-  base: 0.48,
-  slow: 0.82,
-  cinematic: 1.05,
-} as const;
-
-export const MOTION_STAGGER = {
-  chars: 0.026,
-  words: 0.045,
-  items: 0.075,
+  fast: MOTION_DURATION.micro,
+  base: MOTION_DURATION.ui,
+  slow: MOTION_DURATION.narrative,
+  cinematic: MOTION_DURATION.cinematic,
 } as const;
 
 export const editorialTransition: Transition = {
-  duration: 0.82,
+  duration: MOTION_DURATION.narrative,
   ease: EDITORIAL_EASE,
-};
-
-export const maskRevealVariants: Variants = {
-  hidden: {
-    clipPath: "inset(0 0 100% 0)",
-    y: 28,
-  },
-  visible: (delay = 0) => ({
-    clipPath: "inset(0 0 0% 0)",
-    y: 0,
-    transition: {
-      duration: 0.86,
-      delay,
-      ease: EDITORIAL_EASE,
-    },
-  }),
-};
-
-export const zoomRevealVariants: Variants = {
-  hidden: {
-    scale: 1.16,
-    clipPath: "inset(14% 12% 14% 12% round 16px)",
-    opacity: 0.4,
-  },
-  visible: (delay = 0) => ({
-    scale: 1,
-    clipPath: "inset(0% 0% 0% 0% round 12px)",
-    opacity: 1,
-    transition: {
-      duration: 1.05,
-      delay,
-      ease: EDITORIAL_EASE,
-    },
-  }),
 };
 
 export const horizontalWipeVariants: Variants = {
@@ -76,7 +41,7 @@ export const horizontalWipeVariants: Variants = {
   visible: (delay = 0) => ({
     clipPath: "inset(0 0% 0 0)",
     transition: {
-      duration: 0.9,
+      duration: MOTION_DURATION.narrative,
       delay,
       ease: EDITORIAL_EASE,
     },
@@ -94,7 +59,7 @@ export const skewSettleVariants: Variants = {
     skewY: 0,
     opacity: 1,
     transition: {
-      duration: 0.88,
+      duration: MOTION_DURATION.narrative,
       delay,
       ease: EDITORIAL_EASE,
     },
@@ -106,7 +71,10 @@ export const skewSettleVariants: Variants = {
  */
 export function smoothScrollTo(target: string | number, offset = -78) {
   if (typeof window === "undefined") return;
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reducedMotion =
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    document.documentElement.dataset.reduceMotion === "true";
+
   if (reducedMotion) {
     if (typeof target === "number") {
       window.scrollTo(0, target);

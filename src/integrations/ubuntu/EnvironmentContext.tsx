@@ -5,6 +5,7 @@ import {
   transitionEnvironment,
 } from "@/integrations/ubuntu/interfaceSwitcher";
 import { EnvironmentContext } from "@/integrations/ubuntu/environment-context";
+import { unlockAchievement } from "@/lib/achievementEvents";
 
 export const EnvironmentProvider = ({ children }: { children: ReactNode }) => {
   const [environment, setEnvironment] = useState<PortfolioEnvironment>(() =>
@@ -14,6 +15,9 @@ export const EnvironmentProvider = ({ children }: { children: ReactNode }) => {
   const switchEnvironment = useCallback(
     (next: PortfolioEnvironment, origin?: { x: number; y: number }) => {
       if (next === environment) return;
+      if (next === "ubuntu") {
+        unlockAchievement("os_switcher");
+      }
       transitionEnvironment({
         target: next,
         origin,

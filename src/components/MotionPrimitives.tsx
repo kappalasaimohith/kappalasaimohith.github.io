@@ -7,12 +7,12 @@ import {
   useInView,
   useMotionTemplate,
   useMotionValue,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
   useVelocity,
 } from "framer-motion";
+import { useReducedMotion } from "@/motion";
 import { EDITORIAL_EASE, MOTION_DUR } from "@/lib/motion";
 
 /* ==========================================================================

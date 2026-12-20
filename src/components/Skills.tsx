@@ -352,13 +352,15 @@ const Skills = () => {
                         </div>
                       ) : (
                         <span className="trace-note">
-                          {["Ollama (LLaMA 3.2B)", "DeepSeek API", "Apify"].includes(selectedSkill)
-                            ? "Applied in production AI pipeline work during Suproc internship."
-                            : ["Django", "Ant Design"].includes(selectedSkill)
-                              ? "Applied in full-stack recruitment platform engineering at GA Digital Solutions."
-                              : ["C/C++", "Java", "CMake", "Google Test (gtest)", "Linux", "Shell Scripting"].includes(selectedSkill)
-                                ? "Core systems, Linux tooling, unit testing, and 700+ DSA problem solving."
-                                : "Applied across core development workflows and tooling."}
+                          {["Windows Server", "Active Directory", "Access Control"].includes(selectedSkill)
+                            ? "Applied in enterprise Windows Server & Active Directory administration at Tata Consultancy Services (TCS)."
+                            : ["Ollama (LLaMA 3.2B)", "DeepSeek API", "Apify"].includes(selectedSkill)
+                              ? "Applied in production AI pipeline work during Suproc internship."
+                              : ["Django", "Ant Design"].includes(selectedSkill)
+                                ? "Applied in full-stack recruitment platform engineering at GA Digital Solutions."
+                                : ["C/C++", "Java", "CMake", "Google Test (gtest)", "Linux", "Shell Scripting"].includes(selectedSkill)
+                                  ? "Core systems, Linux tooling, unit testing, and 700+ DSA problem solving."
+                                  : "Applied across core development workflows and tooling."}
                         </span>
                       )}
                     </motion.div>

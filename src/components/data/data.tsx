@@ -36,9 +36,27 @@ export const technologies = [
 ];
 
 /* =========================
-   EXPERIENCE (Verified via Resume)
+   EXPERIENCE (Verified via Resume & Ubuntu Profile)
 ========================= */
 export const experiences = [
+  {
+    jobTitle: "ASE · Windows Administrator",
+    company: "Tata Consultancy Services (TCS)",
+    location: "India",
+    duration: "Jul 2026 – Present",
+    description: [
+      "Administering Windows Server environments and managing user accounts, permissions, and access controls through Active Directory.",
+      "Monitoring server performance, troubleshooting infrastructure issues, and providing technical support.",
+      "Performing routine system maintenance, security patching, Windows updates, and incident management.",
+    ],
+    technologies: [
+      "Windows Server",
+      "Active Directory",
+      "Access Control",
+      "Security Patching",
+      "Infrastructure Support",
+    ],
+  },
   {
     jobTitle: "AI Engineer Intern",
     company: "Suproc (prev. Deep Learning Titans)",
@@ -284,8 +302,20 @@ export const skillCategories = [
     skills: ["Ollama (LLaMA 3.2B)", "Gemini API", "DeepSeek API", "Apify", "LLM Integration"],
   },
   {
-    category: "DevOps, Linux & Testing",
-    skills: ["Docker", "Linux", "Shell Scripting", "Git", "GitHub", "Vercel", "Render", "CMake", "Google Test (gtest)"],
+    category: "DevOps, Systems & Testing",
+    skills: [
+      "Docker",
+      "Linux",
+      "Windows Server",
+      "Active Directory",
+      "Shell Scripting",
+      "Git",
+      "GitHub",
+      "Vercel",
+      "Render",
+      "CMake",
+      "Google Test (gtest)",
+    ],
   },
 ];
 

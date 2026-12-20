@@ -72,7 +72,7 @@ const Manifesto = () => {
               </div>
               <div>
                 <span>EXPERIENCE</span>
-                <strong>Suproc · GA Digital</strong>
+                <strong>TCS · Suproc · GA Digital</strong>
               </div>
               <div>
                 <span>SYSTEMS &amp; AI</span>

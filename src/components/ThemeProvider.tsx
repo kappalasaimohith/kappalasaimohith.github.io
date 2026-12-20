@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { ThemeContext, type ThemeOrigin } from "./theme-context";
 import type { Theme } from "./theme-types";
+import { unlockAchievement } from "@/lib/achievementEvents";
 
 const STORAGE_KEY = "portfolio-theme";
 
@@ -63,9 +64,11 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     };
   }, []);
 
-  const toggleTheme = useCallback(
-    (origin?: ThemeOrigin) => {
-      const nextTheme: Theme = theme === "dark" ? "light" : "dark";
+  const setThemeMode = useCallback(
+    (nextTheme: Theme, origin?: ThemeOrigin) => {
+      if (nextTheme === theme) return;
+      unlockAchievement("theme_shifter");
+
       const persist = () => {
         try {
           window.localStorage.setItem(STORAGE_KEY, nextTheme);
@@ -75,7 +78,9 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
       };
 
       const doc = document as DocumentWithViewTransition;
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reducedMotion =
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        document.documentElement.dataset.reduceMotion === "true";
 
       if (!doc.startViewTransition || reducedMotion) {
         setTheme(nextTheme);
@@ -127,6 +132,16 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     [theme],
   );
 
-  const value = useMemo(() => ({ theme, toggleTheme }), [theme, toggleTheme]);
+  const toggleTheme = useCallback(
+    (origin?: ThemeOrigin) => {
+      setThemeMode(theme === "dark" ? "light" : "dark", origin);
+    },
+    [theme, setThemeMode],
+  );
+
+  const value = useMemo(
+    () => ({ theme, toggleTheme, setThemeMode }),
+    [theme, toggleTheme, setThemeMode],
+  );
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };

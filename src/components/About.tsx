@@ -251,10 +251,12 @@ const About = () => {
               transition={{ duration: 0.72, delay: 0.1, ease: EDITORIAL_EASE }}
             >
               <p>
-                As a Computer Science graduate from JNTUGV with internship experience across
-                automated AI pipelines at Suproc and recruitment software at GA Digital Solutions, my
-                work spans React and TypeScript interfaces, Node.js and Django backends, PostgreSQL
-                and MongoDB data models, WebSockets, and local LLaMA 3.2B inference via Ollama.
+                As a Computer Science graduate from JNTUGV now administering enterprise Windows
+                Server &amp; Active Directory environments at Tata Consultancy Services (TCS)—and
+                building on software internships at Suproc (automated AI pipelines) and GA Digital
+                Solutions (recruitment systems)—my work bridges infrastructure reliability, React
+                &amp; TypeScript interfaces, Node.js &amp; Django APIs, PostgreSQL, WebSockets, and
+                local LLaMA 3.2B inference via Ollama.
               </p>
               <p>
                 Outside product engineering, I’ve solved 700+ algorithmic challenges across LeetCode

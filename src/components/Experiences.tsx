@@ -15,7 +15,7 @@ const Experience = () => {
   const reduceMotion = useReducedMotion();
   const current = experiences[selected];
 
-  // Scroll-scrubbed 3D unfolding stage & timeline track progression
+  // Sequential vertical timeline choreography (distinct spine draw + stepped entrance)
   useEffect(() => {
     if (reduceMotion) return;
     const mm = gsap.matchMedia();
@@ -25,33 +25,16 @@ const Experience = () => {
       if (!ledger) return;
 
       gsap.fromTo(
-        ".experience-stage",
-        { rotateX: 11, y: 28, scale: 0.95, transformPerspective: 1100 },
-        {
-          rotateX: 0,
-          y: 0,
-          scale: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: ledger,
-            start: "top 88%",
-            end: "top 32%",
-            scrub: 1,
-          },
-        },
-      );
-
-      gsap.fromTo(
         ".timeline-track",
-        { scaleY: 0.15, transformOrigin: "top center" },
+        { scaleY: 0, transformOrigin: "top center" },
         {
           scaleY: 1,
           ease: "none",
           scrollTrigger: {
             trigger: ledger,
-            start: "top 88%",
-            end: "top 32%",
-            scrub: 1,
+            start: "top 86%",
+            end: "top 34%",
+            scrub: 0.9,
           },
         },
       );
@@ -66,7 +49,7 @@ const Experience = () => {
         <div className="section-kicker-row">
           <TextScramble text="03 / EXPERIENCE & EDUCATION" className="section-kicker" />
           <RuleDraw />
-          <span className="section-meta-tag">2021 — 2025</span>
+          <span className="section-meta-tag">2021 — PRESENT</span>
         </div>
 
         <div className="experience-header">
@@ -94,8 +77,9 @@ const Experience = () => {
             viewport={{ once: true, amount: 0.4 }}
             transition={{ duration: 0.72, ease: EDITORIAL_EASE }}
           >
-            Engineering internships spanning local LLM inference &amp; automated AI pipelines, plus
-            full-stack recruitment systems—grounded in a Computer Science degree from JNTUGV.
+            ASE (Windows Administrator) at Tata Consultancy Services, preceded by engineering
+            internships in local LLM inference &amp; AI pipelines and full-stack recruitment systems—grounded
+            in a Computer Science degree from JNTUGV.
           </motion.p>
         </div>
 

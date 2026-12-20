@@ -8,13 +8,17 @@ import {
   ArrowUpRight,
   Command,
   Download,
+  Eye,
   Menu,
   Moon,
+  Sparkles,
   Sun,
+  Terminal,
   X,
 } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "@/components/useTheme";
+import { usePortfolioPreferences } from "@/motion";
 import { smoothScrollTo } from "@/lib/motion";
 import BrandMonogram from "@/components/BrandMonogram";
 
@@ -29,13 +33,16 @@ const navItems = [
 
 interface NavBarProps {
   onOpenCommand?: () => void;
+  onOpenTerminal?: () => void;
 }
 
-const NavBar = ({ onOpenCommand }: NavBarProps) => {
+const NavBar = ({ onOpenCommand, onOpenTerminal }: NavBarProps) => {
   const [activeSection, setActiveSection] = useState("home");
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
+  const { simpleView, toggleSimpleView, reduceMotion, toggleReduceMotion } =
+    usePortfolioPreferences();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -196,6 +203,24 @@ const NavBar = ({ onOpenCommand }: NavBarProps) => {
           </nav>
 
           <div className="header-actions">
+            {!simpleView && (
+              <button
+                type="button"
+                className="cmd-trigger"
+                onClick={() =>
+                  onOpenTerminal
+                    ? onOpenTerminal()
+                    : window.dispatchEvent(new CustomEvent("sm-open-terminal"))
+                }
+                aria-label="Open global interactive terminal (Backtick key)"
+                title="Open terminal (`)"
+                data-cursor="SHELL"
+              >
+                <Terminal size={13} aria-hidden="true" />
+                <span>`</span>
+              </button>
+            )}
+
             {onOpenCommand && (
               <button
                 type="button"
@@ -208,6 +233,30 @@ const NavBar = ({ onOpenCommand }: NavBarProps) => {
                 <span>K</span>
               </button>
             )}
+
+            <button
+              type="button"
+              className={`header-pref-btn ${simpleView ? "is-active" : ""}`}
+              onClick={toggleSimpleView}
+              aria-pressed={simpleView}
+              aria-label={simpleView ? "Exit simple view" : "Enable simple view without games or terminal overlays"}
+              title="Simple view (disables games & overlays)"
+            >
+              <Eye size={13} aria-hidden="true" />
+              <span className="header-pref-label">SIMPLE VIEW</span>
+            </button>
+
+            <button
+              type="button"
+              className={`header-pref-btn ${reduceMotion ? "is-active" : ""}`}
+              onClick={toggleReduceMotion}
+              aria-pressed={reduceMotion}
+              aria-label={reduceMotion ? "Disable reduced motion" : "Reduce motion animations"}
+              title="Toggle Reduce motion"
+            >
+              <Sparkles size={13} aria-hidden="true" />
+              <span className="header-pref-label">{reduceMotion ? "REDUCED" : "MOTION"}</span>
+            </button>
 
             <button
               type="button"
@@ -311,6 +360,19 @@ const NavBar = ({ onOpenCommand }: NavBarProps) => {
               </nav>
 
               <div className="mobile-drawer-footer">
+                {!simpleView && (
+                  <button
+                    type="button"
+                    className="mobile-drawer-action"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      if (onOpenTerminal) onOpenTerminal();
+                      else window.dispatchEvent(new CustomEvent("sm-open-terminal"));
+                    }}
+                  >
+                    <Terminal size={15} /> Interactive Terminal (`)
+                  </button>
+                )}
                 {onOpenCommand && (
                   <button
                     type="button"
@@ -323,6 +385,22 @@ const NavBar = ({ onOpenCommand }: NavBarProps) => {
                     <Command size={15} /> Quick Command
                   </button>
                 )}
+                <button
+                  type="button"
+                  className="mobile-drawer-action"
+                  onClick={toggleSimpleView}
+                  aria-pressed={simpleView}
+                >
+                  <Eye size={15} /> {simpleView ? "Simple View: ON" : "Simple View: OFF"}
+                </button>
+                <button
+                  type="button"
+                  className="mobile-drawer-action"
+                  onClick={toggleReduceMotion}
+                  aria-pressed={reduceMotion}
+                >
+                  <Sparkles size={15} /> {reduceMotion ? "Reduce Motion: ON" : "Reduce Motion: OFF"}
+                </button>
                 <a
                   className="mobile-drawer-action"
                   href="/Sai_Mohith_Kappala_Resume.pdf"

@@ -4,6 +4,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Command,
+  Expand,
   Github,
   Linkedin,
   Mail,
@@ -12,15 +13,16 @@ import {
 import {
   motion,
   useMotionValue,
-  useReducedMotion,
   useSpring,
   useTransform,
 } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useNavigate } from "react-router-dom";
-import { chessProfile, email, info, socialLinks } from "@/components/data/data";
+import { email, info, socialLinks } from "@/components/data/data";
 import { useTheme } from "@/components/useTheme";
+import { usePortfolioEnvironment } from "@/integrations/ubuntu/usePortfolioEnvironment";
+import { usePortfolioPreferences, useReducedMotion } from "@/motion";
 import {
   KineticRoleRotator,
   SplitText,
@@ -31,99 +33,26 @@ import BrandMonogram from "@/components/BrandMonogram";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const terminalCommands: Record<
-  string,
-  { output: string; section?: string; route?: string; external?: string; toggleTheme?: boolean }
-> = {
-  help: {
-    output:
-      "commands: whoami · education · achievements · philosophy · projects · compiler · vms · editsync · interview · experience · skills · blog · contact · theme · github · clear",
-  },
-  whoami: {
-    output:
-      "Sai Mohith Kappala — B.Tech CSE (JNTUGV) · Full-Stack & AI Engineer (React, Node.js, PostgreSQL, Docker, Ollama)",
-  },
-  education: {
-    output:
-      "B.Tech in Computer Science — JNTUGV (2021–2025, CGPA 7.35) · Class XII 96.6% · Class X GPA 9.8",
-  },
-  achievements: {
-    output:
-      "700+ DSA problems solved · LeetCode Max Rating 1828 · Codeforces 1173 · CRESENCE 2k24 Organizer · Project Expo 2nd Prize",
-  },
-  leetcode: {
-    output: "Opening leetcode.com/u/saimohithkappala in a new tab.",
-    external: "https://leetcode.com/u/saimohithkappala/",
-  },
-  philosophy: {
-    output:
-      "Boundaries first: isolate runtimes, enforce RBAC at the database layer, keep interfaces effortless.",
-  },
-  chess: {
-    output: `Chess.com (@${chessProfile.username}) — Rapid: ${chessProfile.ratings.rapid} (Peak ${chessProfile.ratings.rapidBest}) · Bullet: ${chessProfile.ratings.bullet} · Blitz: ${chessProfile.ratings.blitz} · Puzzles Peak: ${chessProfile.ratings.tacticsBest}`,
-  },
-  projects: {
-    output: "Scrolling to Selected Works (01)...",
-    section: "projects",
-  },
-  works: {
-    output: "Scrolling to Selected Works (01)...",
-    section: "projects",
-  },
-  compiler: {
-    output: "Opening Online Compiler case study...",
-    route: "/projects/online-compiler",
-  },
-  vms: {
-    output: "Opening Visitor Management System case study...",
-    route: "/projects/visitor-management",
-  },
-  editsync: {
-    output: "Opening Edit Sync case study...",
-    route: "/projects/edit-sync",
-  },
-  about: {
-    output: "Scrolling to About Sai (02)...",
-    section: "about",
-  },
-  experience: {
-    output: "Scrolling to Experience Log (03)...",
-    section: "experience",
-  },
-  skills: {
-    output: "Scrolling to Technical Ecosystem (04)...",
-    section: "skills",
-  },
-  stack: {
-    output: "Scrolling to Technical Ecosystem (04)...",
-    section: "skills",
-  },
-  blog: {
-    output: "Opening Engineering Journal (/blog)...",
-    route: "/blog",
-  },
-  interview: {
-    output: "Opening Amazon Interview Experience note...",
-    route: "/blog/amazon-interview-experience",
-  },
-  contact: {
-    output: "Scrolling to Contact Channels (06)...",
-    section: "contact",
-  },
-  theme: {
-    output: "Toggling studio color theme...",
-    toggleTheme: true,
-  },
-  github: {
-    output: "Opening github.com/kappalasaimohith in a new tab.",
-    external: "https://github.com/kappalasaimohith",
-  },
-};
+const AUTOCOMPLETE_BASE = [
+  "help",
+  "about",
+  "projects",
+  "open",
+  "skills",
+  "experience",
+  "blog",
+  "resume",
+  "contact",
+  "theme",
+  "switch",
+  "clear",
+];
 
-const quickPrompts = ["philosophy", "compiler", "interview", "chess"];
+const quickPrompts = ["experience", "open online-compiler", "chess", "neofetch"];
 
 const heroRoles = [
   "FULL-STACK DEVELOPER & SOFTWARE ENGINEER",
+  "ASE · WINDOWS SYSTEMS ADMINISTRATOR @ TCS",
   "DOCKER RUNTIME & SYSTEMS ARCHITECT",
   "APPLIED AI WORKFLOW ENGINEER",
 ];
@@ -145,12 +74,13 @@ const formatIstTime = () => {
 
 interface HeroProps {
   onOpenCommand?: () => void;
+  onOpenTerminal?: () => void;
 }
 
-const Hero = ({ onOpenCommand }: HeroProps) => {
+const Hero = ({ onOpenCommand, onOpenTerminal }: HeroProps) => {
   const [command, setCommand] = useState("");
   const [history, setHistory] = useState<string[]>([
-    "session initialized — type `help`, press Tab to autocomplete, or click a command below",
+    "session initialized — type `help`, press Tab to autocomplete, or press ` anytime",
   ]);
   const [historyIndex, setHistoryIndex] = useState(-1);
   const [localTime, setLocalTime] = useState<string>(() => formatIstTime());
@@ -158,12 +88,22 @@ const Hero = ({ onOpenCommand }: HeroProps) => {
   const logRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const typingTimerRef = useRef<number | null>(null);
+  const enginePromiseRef = useRef<Promise<typeof import("@/lib/terminalEngine")> | null>(null);
 
   const reduceMotion = useReducedMotion();
+  const { simpleView } = usePortfolioPreferences();
   const isCompactViewport =
     typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
-  const { toggleTheme } = useTheme();
+  const { theme, toggleTheme, setThemeMode } = useTheme();
+  const { environment, switchEnvironment } = usePortfolioEnvironment();
   const navigate = useNavigate();
+
+  const loadTerminalEngine = () => {
+    if (!enginePromiseRef.current) {
+      enginePromiseRef.current = import("@/lib/terminalEngine");
+    }
+    return enginePromiseRef.current;
+  };
 
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
@@ -235,87 +175,83 @@ const Hero = ({ onOpenCommand }: HeroProps) => {
     };
   }, []);
 
-  const executeCommand = (raw: string) => {
+  const executeCommand = async (raw: string) => {
     const entered = raw.trim();
     if (!entered) return;
-    const normalized = entered.toLowerCase();
 
     if (typingTimerRef.current) {
       window.clearInterval(typingTimerRef.current);
       typingTimerRef.current = null;
     }
 
-    if (normalized === "clear") {
+    const { executeTerminalCommand } = await loadTerminalEngine();
+    const result = executeTerminalCommand(entered, {
+      navigate,
+      scrollTo: (section) => smoothScrollTo(`#${section}`),
+      toggleTheme: () => toggleTheme(),
+      setTheme: (next) => setThemeMode(next),
+      currentTheme: theme,
+      switchEnvironment: (env) => switchEnvironment(env),
+      currentEnvironment: environment,
+    });
+
+    setCommand("");
+    setHistoryIndex(-1);
+
+    if (result.clear) {
       setTypedOutput(null);
-      setHistory(["session cleared — type `help` for commands"]);
-      setCommand("");
-      setHistoryIndex(-1);
+      setHistory(result.lines);
       return;
     }
 
-    const result = terminalCommands[normalized];
-    const outputText = result?.output ?? `unknown command "${entered}" — try "help"`;
-
     setHistory((prev) => {
-      const next = [...prev, `$ ${entered}`, outputText].slice(-8);
+      const next = [...prev, `$ ${entered}`, ...result.lines].slice(-12);
       const outIdx = next.length - 1;
-      if (!reduceMotion) {
+      const singleLine = result.lines[result.lines.length - 1] ?? "";
+
+      if (!reduceMotion && result.lines.length === 1 && singleLine) {
         let charIdx = 0;
         setTypedOutput({ lineIdx: outIdx, text: "" });
         typingTimerRef.current = window.setInterval(() => {
           charIdx += 2;
-          if (charIdx >= outputText.length) {
+          if (charIdx >= singleLine.length) {
             setTypedOutput(null);
             if (typingTimerRef.current) {
               window.clearInterval(typingTimerRef.current);
               typingTimerRef.current = null;
             }
           } else {
-            setTypedOutput({ lineIdx: outIdx, text: outputText.slice(0, charIdx) });
+            setTypedOutput({ lineIdx: outIdx, text: singleLine.slice(0, charIdx) });
           }
-        }, 14);
+        }, 12);
       } else {
         setTypedOutput(null);
       }
       return next;
     });
-    setCommand("");
-    setHistoryIndex(-1);
-
-    if (result?.toggleTheme) toggleTheme();
-    if (result?.route) navigate(result.route);
-    if (result?.section) {
-      smoothScrollTo(`#${result.section}`);
-    }
-    if (result?.external) {
-      window.open(result.external, "_blank", "noopener,noreferrer");
-    }
   };
 
   const handleTerminalSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    executeCommand(command);
+    void executeCommand(command);
   };
 
-  const handleTerminalKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleTerminalKeyDown = async (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Tab") {
+      event.preventDefault();
       const prefix = command.trim().toLowerCase();
-      if (prefix) {
-        const allCmds = [...Object.keys(terminalCommands), "clear"];
-        const matches = allCmds.filter((c) => c.startsWith(prefix));
-        if (matches.length === 1) {
-          event.preventDefault();
-          setCommand(matches[0]);
-          return;
-        }
-        if (matches.length > 1) {
-          event.preventDefault();
-          setHistory((prev) =>
-            [...prev, `matches: ${matches.join(" · ")}`].slice(-8),
-          );
-          return;
-        }
+      if (!prefix) {
+        setHistory((prev) => [...prev, `commands: ${AUTOCOMPLETE_BASE.join(" · ")}`].slice(-12));
+        return;
       }
+      const { getAutocompleteResult } = await loadTerminalEngine();
+      const { completed, matches } = getAutocompleteResult(command);
+      if (completed) {
+        setCommand(completed);
+      } else if (matches.length > 0) {
+        setHistory((prev) => [...prev, `matches: ${matches.join(" · ")}`].slice(-12));
+      }
+      return;
     }
 
     const submittedCommands = history
@@ -556,13 +492,30 @@ const Hero = ({ onOpenCommand }: HeroProps) => {
                   <Terminal size={12} aria-hidden="true" />
                   <span>SAI / WORKSPACE.SH</span>
                 </div>
-                <span className="console-badge">PERSONAL SHELL</span>
+                {!simpleView ? (
+                  <button
+                    type="button"
+                    className="console-expand-btn"
+                    onClick={() =>
+                      onOpenTerminal
+                        ? onOpenTerminal()
+                        : window.dispatchEvent(new CustomEvent("sm-open-terminal"))
+                    }
+                    title="Open fullscreen global terminal (`)"
+                    aria-label="Open global terminal overlay"
+                  >
+                    <Expand size={11} aria-hidden="true" />
+                    <span>EXPAND (`)</span>
+                  </button>
+                ) : (
+                  <span className="console-badge">PROFILE OVERVIEW</span>
+                )}
               </div>
 
               <div className="console-specs">
                 <div>
-                  <small>DEGREE · FOCUS</small>
-                  <span>B.Tech CSE · Full-Stack &amp; AI</span>
+                  <small>ROLE · FOCUS</small>
+                  <span>ASE @ TCS · Full-Stack &amp; AI</span>
                 </div>
                 <div>
                   <small>DSA · OFF-SCREEN</small>
@@ -570,52 +523,87 @@ const Hero = ({ onOpenCommand }: HeroProps) => {
                 </div>
               </div>
 
-              <div className="console-log" ref={logRef} aria-live="polite" aria-label="Workspace shell output">
-                {history.map((line, index) => {
-                  const isTyping = typedOutput && typedOutput.lineIdx === index;
-                  return (
-                    <p
-                      key={`${index}-${line}`}
-                      className={line.startsWith("$ ") ? "is-input" : "is-output"}
+              {simpleView ? (
+                <div className="console-simple-summary">
+                  <p>
+                    Simple view active — terminal overlays and mini-games are paused. Jump straight
+                    to verified work, experience, or résumé links in one click.
+                  </p>
+                  <div className="console-simple-links">
+                    <a
+                      href="#projects"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        smoothScrollTo("#projects");
+                      }}
                     >
-                      {isTyping ? typedOutput.text : line}
-                      {isTyping && <span className="console-caret" aria-hidden="true">▌</span>}
-                    </p>
-                  );
-                })}
-              </div>
+                      Selected Works
+                    </a>
+                    <a
+                      href="#experience"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        smoothScrollTo("#experience");
+                      }}
+                    >
+                      Experience (TCS)
+                    </a>
+                    <a href="/Sai_Mohith_Kappala_Resume.pdf" download>
+                      Résumé PDF
+                    </a>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="console-log" ref={logRef} aria-live="polite" aria-label="Workspace shell output">
+                    {history.map((line, index) => {
+                      const isTyping = typedOutput && typedOutput.lineIdx === index;
+                      return (
+                        <p
+                          key={`${index}-${line}`}
+                          className={line.startsWith("$ ") ? "is-input" : "is-output"}
+                        >
+                          {isTyping ? typedOutput.text : line}
+                          {isTyping && <span className="console-caret" aria-hidden="true">▌</span>}
+                        </p>
+                      );
+                    })}
+                  </div>
 
-              <div className="console-chips" aria-label="Quick shell commands">
-                {quickPrompts.map((cmd) => (
-                  <button
-                    key={cmd}
-                    type="button"
-                    onClick={() => executeCommand(cmd)}
-                    data-cursor="RUN"
-                  >
-                    {cmd}
-                  </button>
-                ))}
-              </div>
+                  <div className="console-chips" aria-label="Quick shell commands">
+                    {quickPrompts.map((cmd) => (
+                      <button
+                        key={cmd}
+                        type="button"
+                        onClick={() => void executeCommand(cmd)}
+                        data-cursor="RUN"
+                      >
+                        {cmd}
+                      </button>
+                    ))}
+                  </div>
 
-              <form className="console-form" onSubmit={handleTerminalSubmit}>
-                <label htmlFor="workspace-command" className="console-prompt">
-                  <span>›</span>
-                  <span className="sr-only">Enter a workspace command</span>
-                </label>
-                <input
-                  id="workspace-command"
-                  value={command}
-                  onChange={(event) => setCommand(event.target.value)}
-                  onKeyDown={handleTerminalKeyDown}
-                  autoComplete="off"
-                  spellCheck={false}
-                  placeholder="type `help` or Tab to autocomplete..."
-                />
-                <button type="submit" aria-label="Run command" data-cursor="RUN">
-                  <ArrowRight size={14} />
-                </button>
-              </form>
+                  <form className="console-form" onSubmit={handleTerminalSubmit}>
+                    <label htmlFor="workspace-command" className="console-prompt">
+                      <span>›</span>
+                      <span className="sr-only">Enter a workspace command</span>
+                    </label>
+                    <input
+                      id="workspace-command"
+                      value={command}
+                      onFocus={() => void loadTerminalEngine()}
+                      onChange={(event) => setCommand(event.target.value)}
+                      onKeyDown={(event) => void handleTerminalKeyDown(event)}
+                      autoComplete="off"
+                      spellCheck={false}
+                      placeholder="type `help`, `open`, `sudo hire-me`, or Tab..."
+                    />
+                    <button type="submit" aria-label="Run command" data-cursor="RUN">
+                      <ArrowRight size={14} />
+                    </button>
+                  </form>
+                </>
+              )}
             </div>
           </motion.div>
         </div>

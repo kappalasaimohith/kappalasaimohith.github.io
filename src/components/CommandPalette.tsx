@@ -7,6 +7,7 @@ import {
   Command,
   Copy,
   Download,
+  Eye,
   FileCode2,
   Github,
   Layers,
@@ -14,7 +15,9 @@ import {
   Mail,
   Moon,
   Search,
+  Sparkles,
   Sun,
+  Terminal,
   X,
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -22,6 +25,7 @@ import { email, socialLinks } from "@/components/data/data";
 import { featuredOrder } from "@/components/data/caseStudies";
 import { allBlogPosts } from "@/lib/blog";
 import { useTheme } from "@/components/useTheme";
+import { usePortfolioPreferences } from "@/motion";
 import { smoothScrollTo } from "@/lib/motion";
 import { usePortfolioEnvironment } from "@/integrations/ubuntu/usePortfolioEnvironment";
 
@@ -37,13 +41,16 @@ interface CommandItem {
 interface CommandPaletteProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onOpenTerminal?: () => void;
 }
 
-const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
+const CommandPalette = ({ open, onOpenChange, onOpenTerminal }: CommandPaletteProps) => {
   const [query, setQuery] = useState("");
   const [copied, setCopied] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const { theme, toggleTheme } = useTheme();
+  const { simpleView, toggleSimpleView, reduceMotion, toggleReduceMotion } =
+    usePortfolioPreferences();
   const { switchEnvironment } = usePortfolioEnvironment();
   const navigate = useNavigate();
   const location = useLocation();
@@ -151,6 +158,43 @@ const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
           navigate(`/blog/${post.slug}`);
         },
       })),
+      ...(onOpenTerminal && !simpleView
+        ? [
+            {
+              id: "act-terminal",
+              group: "Actions" as const,
+              label: "Open Interactive Terminal",
+              hint: "BACKTICK (`)",
+              icon: <Terminal size={15} />,
+              run: () => {
+                onOpenChange(false);
+                onOpenTerminal();
+              },
+            },
+          ]
+        : []),
+      {
+        id: "act-simple-view",
+        group: "Actions",
+        label: simpleView ? "Disable Simple View" : "Enable Simple View (no games/overlays)",
+        hint: simpleView ? "ON" : "OFF",
+        icon: <Eye size={15} />,
+        run: () => {
+          toggleSimpleView();
+          onOpenChange(false);
+        },
+      },
+      {
+        id: "act-reduce-motion",
+        group: "Actions",
+        label: reduceMotion ? "Turn Reduce Motion Off" : "Turn Reduce Motion On",
+        hint: reduceMotion ? "ON" : "OFF",
+        icon: <Sparkles size={15} />,
+        run: () => {
+          toggleReduceMotion();
+          onOpenChange(false);
+        },
+      },
       {
         id: "act-ubuntu",
         group: "Actions",
@@ -225,7 +269,7 @@ const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
     }
     return base;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [theme, copied, location.pathname]);
+  }, [theme, copied, location.pathname, simpleView, reduceMotion]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
