@@ -12,7 +12,7 @@ import {
   useTransform,
   useVelocity,
 } from "framer-motion";
-import { useReducedMotion } from "@/motion";
+import { useReducedMotion, pickSpring } from "@/motion";
 import { EDITORIAL_EASE, MOTION_DUR } from "@/lib/motion";
 
 /* ==========================================================================
@@ -84,19 +84,13 @@ export const SplitText = ({
             <motion.span
               className={`split-token ${isItalic ? "editorial-italic" : ""}`}
               initial={{
-                y: "112%",
-                rotateX: mode === "chars" ? -32 : -12,
-                skewY: mode === "chars" ? 4 : 2,
-                scale: zoom ? 1.18 : 1,
-                opacity: 0.25,
+                y: "104%",
+                opacity: 0.01,
               }}
               {...(onViewport
                 ? {
                     whileInView: {
                       y: "0%",
-                      rotateX: 0,
-                      skewY: 0,
-                      scale: 1,
                       opacity: 1,
                     },
                     viewport: { once: true, amount: 0.2 },
@@ -104,16 +98,12 @@ export const SplitText = ({
                 : {
                     animate: {
                       y: "0%",
-                      rotateX: 0,
-                      skewY: 0,
-                      scale: 1,
                       opacity: 1,
                     },
                   })}
               transition={{
-                duration: mode === "chars" ? 0.88 : 0.96,
-                delay: delay + idx * stagger,
-                ease: EDITORIAL_EASE,
+                ...pickSpring(mode === "chars" ? "smooth" : "gentle", reduceMotion),
+                delay: delay + idx * Math.min(stagger, 0.045),
               }}
             >
               {isSpace ? "\u00A0" : token}
@@ -249,7 +239,7 @@ export const KineticRoleRotator = ({
   }
 
   return (
-    <span className={`kinetic-role-viewport ${className}`} style={{ perspective: 800 }}>
+    <span className={`kinetic-role-viewport ${className}`}>
       {/* Invisible longest-role sizer locks container height so wrapping roles never cause CLS */}
       <span className="kinetic-role-sizer" aria-hidden="true">
         {longestRole}
@@ -258,10 +248,10 @@ export const KineticRoleRotator = ({
         <motion.span
           key={roles[index]}
           className="kinetic-role-item"
-          initial={{ y: "85%", rotateX: -65, opacity: 0 }}
-          animate={{ y: "0%", rotateX: 0, opacity: 1 }}
-          exit={{ y: "-85%", rotateX: 65, opacity: 0 }}
-          transition={{ duration: 0.42, ease: EDITORIAL_EASE }}
+          initial={{ y: 12, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: -12, opacity: 0 }}
+          transition={pickSpring("smooth", reduceMotion)}
         >
           {roles[index]}
         </motion.span>

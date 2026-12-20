@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Eye, SlidersHorizontal, Sparkles, Terminal } from "lucide-react";
-import { usePortfolioPreferences } from "@/motion";
+import { pickSpring, usePortfolioPreferences, useReducedMotion } from "@/motion";
+import { FluidButton } from "@/components/FluidControls";
 
 interface NavViewMenuProps {
   onOpenTerminal?: () => void;
@@ -14,9 +16,14 @@ interface NavViewMenuProps {
 export const NavViewMenu = ({ onOpenTerminal }: NavViewMenuProps) => {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const { simpleView, toggleSimpleView, reduceMotion, toggleReduceMotion } =
-    usePortfolioPreferences();
-  const hasActiveMode = simpleView || reduceMotion;
+  const reduceMotion = useReducedMotion();
+  const {
+    simpleView,
+    toggleSimpleView,
+    reduceMotion: manualReduceMotion,
+    toggleReduceMotion,
+  } = usePortfolioPreferences();
+  const hasActiveMode = simpleView || manualReduceMotion;
 
   useEffect(() => {
     if (!open) return;
@@ -52,8 +59,10 @@ export const NavViewMenu = ({ onOpenTerminal }: NavViewMenuProps) => {
 
   return (
     <div className="header-view-menu" ref={rootRef}>
-      <button
+      <FluidButton
         type="button"
+        magnetic={0.1}
+        hoverLift={-1}
         className={`header-view-btn ${open || hasActiveMode ? "is-active" : ""}`}
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
@@ -65,59 +74,76 @@ export const NavViewMenu = ({ onOpenTerminal }: NavViewMenuProps) => {
         <SlidersHorizontal size={13} aria-hidden="true" />
         <span className="header-view-label">VIEW</span>
         {hasActiveMode && <span className="header-view-dot" aria-hidden="true" />}
-        <ChevronDown
-          size={12}
+        <motion.span
+          className="header-view-chevron"
+          animate={{ rotate: open ? 180 : 0 }}
+          transition={pickSpring("snappy", reduceMotion)}
           aria-hidden="true"
-          className={`header-view-chevron ${open ? "is-open" : ""}`}
-        />
-      </button>
+        >
+          <ChevronDown size={12} />
+        </motion.span>
+      </FluidButton>
 
-      {open && (
-        <div className="header-view-popover" role="menu" aria-label="View preferences">
-          {!simpleView && (
-            <button
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            className="header-view-popover"
+            role="menu"
+            aria-label="View preferences"
+            style={{ transformOrigin: "top right" }}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.92, y: -6 }}
+            animate={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: -4 }}
+            transition={pickSpring("snappy", reduceMotion)}
+          >
+            {!simpleView && (
+              <motion.button
+                type="button"
+                role="menuitem"
+                className="header-view-item"
+                whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+                onClick={handleOpenTerminal}
+              >
+                <span className="header-view-item-left">
+                  <Terminal size={13} aria-hidden="true" />
+                  <span>Interactive Terminal</span>
+                </span>
+                <kbd>`</kbd>
+              </motion.button>
+            )}
+
+            <motion.button
               type="button"
-              role="menuitem"
-              className="header-view-item"
-              onClick={handleOpenTerminal}
+              role="menuitemcheckbox"
+              aria-checked={simpleView}
+              className={`header-view-item ${simpleView ? "is-checked" : ""}`}
+              whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+              onClick={toggleSimpleView}
             >
               <span className="header-view-item-left">
-                <Terminal size={13} aria-hidden="true" />
-                <span>Interactive Terminal</span>
+                <Eye size={13} aria-hidden="true" />
+                <span>Simple view</span>
               </span>
-              <kbd>`</kbd>
-            </button>
-          )}
+              <span className="header-view-pill">{simpleView ? "ON" : "OFF"}</span>
+            </motion.button>
 
-          <button
-            type="button"
-            role="menuitemcheckbox"
-            aria-checked={simpleView}
-            className={`header-view-item ${simpleView ? "is-checked" : ""}`}
-            onClick={toggleSimpleView}
-          >
-            <span className="header-view-item-left">
-              <Eye size={13} aria-hidden="true" />
-              <span>Simple view</span>
-            </span>
-            <span className="header-view-pill">{simpleView ? "ON" : "OFF"}</span>
-          </button>
-
-          <button
-            type="button"
-            role="menuitemcheckbox"
-            aria-checked={reduceMotion}
-            className={`header-view-item ${reduceMotion ? "is-checked" : ""}`}
-            onClick={toggleReduceMotion}
-          >
-            <span className="header-view-item-left">
-              <Sparkles size={13} aria-hidden="true" />
-              <span>Reduce motion</span>
-            </span>
-            <span className="header-view-pill">{reduceMotion ? "ON" : "OFF"}</span>
-          </button>
-        </div>
-      )}
+            <motion.button
+              type="button"
+              role="menuitemcheckbox"
+              aria-checked={manualReduceMotion}
+              className={`header-view-item ${manualReduceMotion ? "is-checked" : ""}`}
+              whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+              onClick={toggleReduceMotion}
+            >
+              <span className="header-view-item-left">
+                <Sparkles size={13} aria-hidden="true" />
+                <span>Reduce motion</span>
+              </span>
+              <span className="header-view-pill">{manualReduceMotion ? "ON" : "OFF"}</span>
+            </motion.button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

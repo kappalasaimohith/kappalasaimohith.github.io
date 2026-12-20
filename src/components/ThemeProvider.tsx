@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { ThemeContext, type ThemeOrigin } from "./theme-context";
@@ -33,6 +33,7 @@ type DocumentWithViewTransition = Document & {
   startViewTransition?: (callback: () => void) => {
     ready: Promise<void>;
     finished: Promise<void>;
+    skipTransition?: () => void;
   };
 };
 
@@ -41,6 +42,8 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     if (typeof window === "undefined") return "dark";
     return readStoredTheme() ?? getSystemTheme();
   });
+  const activeTransitionRef = useRef<{ skipTransition?: () => void } | null>(null);
+  const activeAnimRef = useRef<Animation | null>(null);
 
   useEffect(() => {
     applyTheme(theme);
@@ -100,16 +103,21 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
       document.documentElement.style.setProperty("--theme-vt-y", `${y}px`);
       document.documentElement.style.setProperty("--theme-vt-r", `${maxRadius}px`);
 
+      // Cancel any in-flight radial theme transition so rapid toggling stays interruptible
+      activeAnimRef.current?.cancel();
+      activeTransitionRef.current?.skipTransition?.();
+
       const transition = doc.startViewTransition(() => {
         flushSync(() => {
           setTheme(nextTheme);
         });
         applyTheme(nextTheme);
       });
+      activeTransitionRef.current = transition;
 
       transition.ready
         .then(() => {
-          document.documentElement.animate(
+          activeAnimRef.current = document.documentElement.animate(
             {
               clipPath: [
                 `circle(0px at ${x}px ${y}px)`,
@@ -117,8 +125,8 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
               ],
             },
             {
-              duration: 560,
-              easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+              duration: 460,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
               pseudoElement: "::view-transition-new(root)",
             },
           );

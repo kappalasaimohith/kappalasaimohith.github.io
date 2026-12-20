@@ -23,13 +23,17 @@ import { useNavigate } from "react-router-dom";
 import { email, info, socialLinks } from "@/components/data/data";
 import { useTheme } from "@/components/useTheme";
 import { usePortfolioEnvironment } from "@/integrations/ubuntu/usePortfolioEnvironment";
-import { usePortfolioPreferences, useReducedMotion } from "@/motion";
 import {
-  KineticRoleRotator,
-  SplitText,
-  TextScramble,
-} from "@/components/MotionPrimitives";
-import { EDITORIAL_EASE, smoothScrollTo } from "@/lib/motion";
+  FLUID_STAGGER,
+  SPRINGS,
+  pickSpring,
+  usePointerDepth,
+  usePortfolioPreferences,
+  useReducedMotion,
+} from "@/motion";
+import { FluidAnchor, FluidButton } from "@/components/FluidControls";
+import { KineticRoleRotator } from "@/components/MotionPrimitives";
+import { smoothScrollTo } from "@/lib/motion";
 import BrandMonogram from "@/components/BrandMonogram";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -85,6 +89,7 @@ const Hero = ({ onOpenCommand, onOpenTerminal }: HeroProps) => {
   ]);
   const [historyIndex, setHistoryIndex] = useState(-1);
   const [localTime, setLocalTime] = useState<string>(() => formatIstTime());
+  const [terminalFocused, setTerminalFocused] = useState(false);
   const [typedOutput, setTypedOutput] = useState<{ lineIdx: number; text: string } | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
@@ -106,29 +111,19 @@ const Hero = ({ onOpenCommand, onOpenTerminal }: HeroProps) => {
     return enginePromiseRef.current;
   };
 
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-  const rotateY = useSpring(useTransform(pointerX, [-1, 1], [-5.5, 5.5]), {
-    stiffness: 140,
-    damping: 22,
-  });
-  const rotateX = useSpring(useTransform(pointerY, [-1, 1], [5.5, -5.5]), {
-    stiffness: 140,
-    damping: 22,
-  });
-  const spotlightX = useSpring(useTransform(pointerX, [-1, 1], [-32, 32]), {
-    stiffness: 90,
-    damping: 20,
-  });
-  const spotlightY = useSpring(useTransform(pointerY, [-1, 1], [-24, 24]), {
-    stiffness: 90,
-    damping: 20,
-  });
+  // Multi-layer cursor-reactive depth powered by smoothed SPRINGS.gentle (0 React re-renders)
+  const depth = usePointerDepth(12, 8);
+  const orbitalX = useSpring(useTransform(depth.normX, [-1, 1], [-8, 8]), SPRINGS.gentle);
+  const orbitalY = useSpring(useTransform(depth.normY, [-1, 1], [-6, 6]), SPRINGS.gentle);
+  const headingParallaxX = useSpring(useTransform(depth.normX, [-1, 1], [3, -3]), SPRINGS.gentle);
+  const headingParallaxY = useSpring(useTransform(depth.normY, [-1, 1], [2, -2]), SPRINGS.gentle);
+  const consoleRotateY = useSpring(useTransform(depth.normX, [-1, 1], [-3.2, 3.2]), SPRINGS.smooth);
+  const consoleRotateX = useSpring(useTransform(depth.normY, [-1, 1], [3.2, -3.2]), SPRINGS.smooth);
 
   const github = socialLinks.find((link) => link.label === "GitHub")?.href;
   const linkedin = socialLinks.find((link) => link.label === "LinkedIn")?.href;
 
-  // Scroll-scrubbed cinematic camera pull-through & orbital depth
+  // Restrained scroll-linked depth layers tied directly to scroll position
   useEffect(() => {
     if (reduceMotion) return;
     const mm = gsap.matchMedia();
@@ -139,20 +134,14 @@ const Hero = ({ onOpenCommand, onOpenTerminal }: HeroProps) => {
           trigger: sectionRef.current,
           start: "top top",
           end: "bottom top",
-          scrub: 1.15,
+          scrub: true,
         },
       });
 
-      tl.to(".hero-line-first-drift", { xPercent: -6.5, ease: "none" }, 0)
-        .to(".hero-line-second-drift", { xPercent: 7.5, ease: "none" }, 0)
-        .to(".hero-display-wrap", { scale: 1.055, y: -26, ease: "none" }, 0)
-        .to(
-          ".hero-console-wrap",
-          { y: -58, rotateX: 7, scale: 0.94, transformPerspective: 1100, ease: "none" },
-          0,
-        )
-        .to(".hero-grid-bg", { y: 64, scale: 1.1, ease: "none" }, 0)
-        .to(".hero-orbital-backdrop", { rotate: 24, scale: 1.14, opacity: 0.2, ease: "none" }, 0);
+      tl.to(".hero-display-wrap", { y: -18, ease: "none" }, 0)
+        .to(".hero-console-wrap", { y: -32, ease: "none" }, 0)
+        .to(".hero-grid-bg", { y: 32, ease: "none" }, 0)
+        .to(".hero-orbital-backdrop", { y: 20, opacity: 0.35, ease: "none" }, 0);
     });
 
     return () => mm.revert();
@@ -274,35 +263,31 @@ const Hero = ({ onOpenCommand, onOpenTerminal }: HeroProps) => {
     }
   };
 
-  const handleHeroPointerMove = (event: React.PointerEvent<HTMLElement>) => {
-    if (reduceMotion || event.pointerType !== "mouse") return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    pointerX.set(((event.clientX - bounds.left) / bounds.width) * 2 - 1);
-    pointerY.set(((event.clientY - bounds.top) / bounds.height) * 2 - 1);
-  };
-
-  const resetPointer = () => {
-    pointerX.set(0);
-    pointerY.set(0);
-  };
+  const gentleSpring = pickSpring("gentle", reduceMotion);
+  const smoothSpring = pickSpring("smooth", reduceMotion);
+  const snappySpring = pickSpring("snappy", reduceMotion);
 
   return (
     <section
       id="home"
       ref={sectionRef}
       className="hero-section"
-      onPointerMove={handleHeroPointerMove}
-      onPointerLeave={resetPointer}
+      onPointerMove={depth.handlers.onPointerMove}
+      onPointerLeave={depth.handlers.onPointerLeave}
     >
       <div className="hero-grid-bg" aria-hidden="true" />
       <motion.div
         className="hero-ambient"
         aria-hidden="true"
-        style={reduceMotion ? undefined : { x: spotlightX, y: spotlightY }}
+        style={!depth.enabled ? undefined : { x: depth.x, y: depth.y }}
       />
 
-      {/* Ambient Architectural Orbital Backdrop (GPU CSS loop, hidden on mobile) */}
-      <div className="hero-orbital-backdrop" aria-hidden="true">
+      {/* Ambient Architectural Orbital Backdrop with subtle cursor depth */}
+      <motion.div
+        className="hero-orbital-backdrop"
+        aria-hidden="true"
+        style={!depth.enabled || isCompactViewport ? undefined : { x: orbitalX, y: orbitalY }}
+      >
         <svg viewBox="0 0 600 600" fill="none" className="hero-orbital-svg">
           <circle
             cx="300"
@@ -327,123 +312,135 @@ const Hero = ({ onOpenCommand, onOpenTerminal }: HeroProps) => {
           <line x1="300" y1="10" x2="300" y2="590" stroke="currentColor" strokeOpacity="0.06" />
           <line x1="10" y1="300" x2="590" y2="300" stroke="currentColor" strokeOpacity="0.06" />
         </svg>
-      </div>
+      </motion.div>
 
       <div className="hero-container">
-        {/* Stage 1: Coordinate Metadata & Scramble Decode */}
+        {/* Stage 1: Calm metadata settle */}
         <motion.div
           className="hero-meta-bar"
           initial={reduceMotion || isCompactViewport ? false : { y: 8 }}
           animate={{ y: 0 }}
-          transition={{ duration: 0.45, ease: EDITORIAL_EASE }}
+          transition={gentleSpring}
         >
           <div className="hero-status">
             <span className="status-beacon" aria-hidden="true" />
-            <TextScramble
-              text="OPEN TO FULL-TIME ENGINEERING ROLES"
-              trigger="mount"
-              durationMs={480}
-            />
+            <span>OPEN TO FULL-TIME ENGINEERING ROLES</span>
           </div>
           <div className="hero-coordinates">
-            <TextScramble text="SM® / FOLIO 2026" trigger="mount" durationMs={440} />
+            <span>SM® / FOLIO 2026</span>
             <span className="coord-sep" aria-hidden="true">·</span>
             <span>{localTime || "IST"}</span>
           </div>
         </motion.div>
 
-        {/* Stage 2: Zoom-Settle Character Kinetic Headline (no opacity:0 LCP blocking) */}
-        <div className="hero-display-wrap">
+        {/* Stage 2: Soft line-mask spring rises with pointer depth (opacity stays 1 for instant LCP) */}
+        <motion.div
+          className="hero-display-wrap"
+          style={
+            !depth.enabled || isCompactViewport
+              ? undefined
+              : { x: headingParallaxX, y: headingParallaxY }
+          }
+        >
           <h1 className="hero-display" aria-label={info.name}>
-            <span className="hero-line-mask hero-line-first-drift">
-              {isCompactViewport || reduceMotion ? (
-                <span className="hero-line">SAI MOHITH</span>
-              ) : (
-                <SplitText
-                  text="SAI MOHITH"
-                  mode="chars"
-                  delay={0.04}
-                  stagger={0.025}
-                  zoom
-                  className="hero-line"
-                />
-              )}
+            <span className="hero-line-mask">
+              <motion.span
+                className="hero-line"
+                initial={
+                  reduceMotion || isCompactViewport
+                    ? false
+                    : { y: "100%" }
+                }
+                animate={{ y: "0%" }}
+                transition={gentleSpring}
+              >
+                SAI MOHITH
+              </motion.span>
             </span>
-            <span className="hero-line-mask hero-line-second-drift">
+            <span className="hero-line-mask">
               <motion.span
                 className="hero-line hero-line-second"
                 initial={
                   reduceMotion || isCompactViewport
                     ? false
-                    : { y: "96%", rotateX: -18, scale: 1.08 }
+                    : { y: "100%" }
                 }
-                animate={{ y: "0%", rotateX: 0, scale: 1 }}
-                transition={{ duration: 0.72, delay: 0.16, ease: EDITORIAL_EASE }}
+                animate={{ y: "0%" }}
+                transition={{
+                  ...gentleSpring,
+                  delay: reduceMotion ? 0 : FLUID_STAGGER.items,
+                }}
               >
                 <em className="hero-editorial-word">Kappala</em>
                 <span className="hero-dot" aria-hidden="true">.</span>
               </motion.span>
             </span>
           </h1>
-        </div>
+        </motion.div>
 
-        {/* Stage 3: Rotating 3D Role + Narrative (immediate LCP visibility) + CTAs + 3D Console */}
+        {/* Stage 3: Role + Narrative + Magnetic Spring CTAs + Tilt Console */}
         <div className="hero-split">
           <div className="hero-narrative">
             <div className="hero-role-kicker">
               <KineticRoleRotator roles={heroRoles} />
             </div>
 
-            <p className="hero-lead">
+            <motion.p
+              className="hero-lead"
+              initial={reduceMotion || isCompactViewport ? false : { y: 10 }}
+              animate={{ y: 0 }}
+              transition={{ ...gentleSpring, delay: reduceMotion ? 0 : 0.05 }}
+            >
               I build software from the <em className="editorial-italic">system</em>{" "}
               <em className="editorial-italic">boundary</em> up—Docker-isolated code execution,
               PostgreSQL Row Level Security, real-time WebSockets, and AI workflows grounded in{" "}
               <em className="editorial-italic">real</em>{" "}
               <em className="editorial-italic">utility</em>.
-            </p>
+            </motion.p>
 
             <motion.div
               className="hero-cta-row"
-              initial={reduceMotion || isCompactViewport ? false : { y: 12 }}
-              animate={{ y: 0 }}
-              transition={{ duration: 0.52, delay: 0.18, ease: EDITORIAL_EASE }}
+              initial={reduceMotion || isCompactViewport ? false : { y: 12, opacity: 0.01 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ ...gentleSpring, delay: reduceMotion ? 0 : 0.095 }}
             >
-              <a
+              <FluidAnchor
                 href="#projects"
                 className="btn-primary"
+                magnetic={0.18}
                 onClick={(e) => {
                   e.preventDefault();
                   smoothScrollTo("#projects");
                 }}
-                data-magnetic="0.22"
                 data-cursor="EXPLORE"
               >
                 <span>Explore selected works</span>
                 <ArrowDown size={15} aria-hidden="true" />
-              </a>
-              <a
+              </FluidAnchor>
+              <FluidAnchor
                 href="#contact"
                 className="btn-secondary"
+                magnetic={0.15}
                 onClick={(e) => {
                   e.preventDefault();
                   smoothScrollTo("#contact");
                 }}
-                data-magnetic="0.18"
                 data-cursor="CONTACT"
               >
                 <span>Start a conversation</span>
                 <ArrowUpRight size={15} aria-hidden="true" />
-              </a>
+              </FluidAnchor>
               {onOpenCommand && (
-                <button
+                <FluidButton
                   type="button"
                   className="btn-ghost-cmd"
+                  magnetic={0.12}
                   onClick={onOpenCommand}
                   data-cursor="CMD"
                 >
                   <Command size={13} aria-hidden="true" />
                   <span>Quick Command</span>
-                </button>
+                </FluidButton>
               )}
             </motion.div>
 
@@ -475,11 +472,15 @@ const Hero = ({ onOpenCommand, onOpenTerminal }: HeroProps) => {
             initial={
               reduceMotion || isCompactViewport
                 ? false
-                : { scale: 1.03, y: 16 }
+                : { y: 16, scale: 0.985, opacity: 0.01 }
             }
-            animate={{ scale: 1, y: 0 }}
-            transition={{ duration: 0.64, delay: 0.2, ease: EDITORIAL_EASE }}
-            style={reduceMotion || isCompactViewport ? undefined : { rotateX, rotateY, transformPerspective: 1150 }}
+            animate={{ y: 0, scale: 1, opacity: 1 }}
+            transition={{ ...smoothSpring, delay: reduceMotion ? 0 : 0.09 }}
+            style={
+              !depth.enabled || isCompactViewport
+                ? undefined
+                : { rotateX: consoleRotateX, rotateY: consoleRotateY, transformPerspective: 1200 }
+            }
           >
             <div className="studio-console">
               <div className="console-header">
@@ -578,48 +579,78 @@ const Hero = ({ onOpenCommand, onOpenTerminal }: HeroProps) => {
                     {history.map((line, index) => {
                       const isTyping = typedOutput && typedOutput.lineIdx === index;
                       return (
-                        <p
+                        <motion.p
                           key={`${index}-${line}`}
                           className={line.startsWith("$ ") ? "is-input" : "is-output"}
+                          initial={reduceMotion ? false : { opacity: 0, y: 5 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={snappySpring}
                         >
                           {isTyping ? typedOutput.text : line}
-                          {isTyping && <span className="console-caret" aria-hidden="true">▌</span>}
-                        </p>
+                          {isTyping && (
+                            <motion.span
+                              className="console-caret"
+                              aria-hidden="true"
+                              animate={{ opacity: [1, 0.25, 1] }}
+                              transition={{ repeat: Infinity, duration: 0.85, ease: "easeInOut" }}
+                            >
+                              ▌
+                            </motion.span>
+                          )}
+                        </motion.p>
                       );
                     })}
                   </div>
 
                   <div className="console-chips" aria-label="Quick shell commands">
                     {quickPrompts.map((cmd) => (
-                      <button
+                      <motion.button
                         key={cmd}
                         type="button"
                         onClick={() => void executeCommand(cmd)}
+                        whileHover={reduceMotion ? undefined : { y: -1 }}
+                        whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+                        transition={snappySpring}
                         data-cursor="RUN"
                       >
                         {cmd}
-                      </button>
+                      </motion.button>
                     ))}
                   </div>
 
-                  <form className="console-form" onSubmit={handleTerminalSubmit}>
-                    <label htmlFor="workspace-command" className="console-prompt">
+                  <form className={`console-form ${terminalFocused ? "is-focused" : ""}`} onSubmit={handleTerminalSubmit}>
+                    <motion.label
+                      htmlFor="workspace-command"
+                      className="console-prompt"
+                      animate={reduceMotion ? undefined : { x: terminalFocused ? 2 : 0 }}
+                      transition={snappySpring}
+                    >
                       <span>›</span>
                       <span className="sr-only">Enter a workspace command</span>
-                    </label>
+                    </motion.label>
                     <input
                       id="workspace-command"
                       value={command}
-                      onFocus={() => void loadTerminalEngine()}
+                      onFocus={() => {
+                        setTerminalFocused(true);
+                        void loadTerminalEngine();
+                      }}
+                      onBlur={() => setTerminalFocused(false)}
                       onChange={(event) => setCommand(event.target.value)}
                       onKeyDown={(event) => void handleTerminalKeyDown(event)}
                       autoComplete="off"
                       spellCheck={false}
                       placeholder="type `help`, `open`, `sudo hire-me`, or Tab..."
                     />
-                    <button type="submit" aria-label="Run command" data-cursor="RUN">
+                    <motion.button
+                      type="submit"
+                      aria-label="Run command"
+                      whileTap={reduceMotion ? undefined : { scale: 0.92 }}
+                      transition={snappySpring}
+                      data-cursor="RUN"
+                    >
                       <ArrowRight size={14} />
-                    </button>
+                    </motion.button>
                   </form>
                 </>
               )}

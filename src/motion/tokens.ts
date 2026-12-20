@@ -1,21 +1,24 @@
 import type { Transition, Variants } from "framer-motion";
+import { FLUID_CSS_EASE, FLUID_STAGGER, REDUCED_TRANSITION, SPRINGS } from "@/motion/springs";
+
+export { FLUID_CSS_EASE, FLUID_STAGGER, REDUCED_TRANSITION, SPRINGS };
 
 /**
- * Unified Motion Design System Tokens
- * Cohesive duration scale (0.2s / 0.4s / 0.8s / 1.4s), single editorial easing family,
- * spring presets, and theme accent bindings shared across Editorial & interactive layers.
+ * Fluid Interface Motion Tokens
+ * Shared CSS fade curve + spring physics presets across Editorial & Interactive surfaces.
+ * React elements animate via SPRINGS; GSAP handles scroll-driven timelines.
  */
 export const MOTION_DURATION = {
-  micro: 0.2,
-  ui: 0.4,
-  narrative: 0.8,
-  cinematic: 1.4,
+  micro: 0.16,
+  ui: 0.28,
+  narrative: 0.56,
+  cinematic: 0.85,
 } as const;
 
 export const MOTION_EASING = {
-  editorial: [0.16, 1, 0.3, 1] as [number, number, number, number],
-  snappy: [0.2, 0.8, 0.2, 1] as [number, number, number, number],
-  exit: [0.7, 0, 0.84, 0] as [number, number, number, number],
+  editorial: [0.22, 1, 0.36, 1] as [number, number, number, number],
+  snappy: [0.22, 1, 0.36, 1] as [number, number, number, number],
+  exit: [0.22, 1, 0.36, 1] as [number, number, number, number],
   gsapEditorial: "power3.out",
   gsapCinematic: "power4.inOut",
 } as const;
@@ -25,9 +28,11 @@ export const SNAPPY_EASE = MOTION_EASING.snappy;
 export const CINEMATIC_EXIT = MOTION_EASING.exit;
 
 export const MOTION_SPRING = {
-  snappy: { type: "spring", stiffness: 380, damping: 30 } satisfies Transition,
-  fluid: { type: "spring", stiffness: 180, damping: 24, mass: 0.9 } satisfies Transition,
-  tactile: { type: "spring", stiffness: 420, damping: 28 } satisfies Transition,
+  snappy: SPRINGS.snappy satisfies Transition,
+  fluid: SPRINGS.smooth satisfies Transition,
+  gentle: SPRINGS.gentle satisfies Transition,
+  bouncy: SPRINGS.bouncy satisfies Transition,
+  tactile: SPRINGS.snappy satisfies Transition,
 } as const;
 
 export const MOTION_ACCENT = {
@@ -37,41 +42,43 @@ export const MOTION_ACCENT = {
 } as const;
 
 export const MOTION_STAGGER = {
-  chars: 0.025,
-  words: 0.045,
-  items: 0.075,
+  chars: FLUID_STAGGER.fast,
+  words: FLUID_STAGGER.items,
+  items: FLUID_STAGGER.items,
 } as const;
 
 export const maskRevealVariants: Variants = {
   hidden: {
     clipPath: "inset(0 0 100% 0)",
-    y: 28,
+    y: 18,
+    opacity: 0,
   },
   visible: (delay = 0) => ({
     clipPath: "inset(0 0 0% 0)",
     y: 0,
+    opacity: 1,
     transition: {
-      duration: MOTION_DURATION.narrative,
+      ...SPRINGS.gentle,
       delay,
-      ease: MOTION_EASING.editorial,
+      opacity: { duration: 0.26, delay, ease: FLUID_CSS_EASE },
     },
   }),
 };
 
 export const zoomRevealVariants: Variants = {
   hidden: {
-    scale: 1.14,
-    clipPath: "inset(12% 10% 12% 10% round 14px)",
-    opacity: 0.4,
+    scale: 1.04,
+    clipPath: "inset(6% 4% 6% 4% round 12px)",
+    opacity: 0.5,
   },
   visible: (delay = 0) => ({
     scale: 1,
     clipPath: "inset(0% 0% 0% 0% round 12px)",
     opacity: 1,
     transition: {
-      duration: MOTION_DURATION.narrative + 0.2,
+      ...SPRINGS.smooth,
       delay,
-      ease: MOTION_EASING.editorial,
+      opacity: { duration: 0.3, delay, ease: FLUID_CSS_EASE },
     },
   }),
 };

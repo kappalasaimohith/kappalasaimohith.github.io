@@ -7,6 +7,7 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
+import { SPRINGS } from "@/motion/springs";
 import {
   PortfolioPreferencesContext,
   type PortfolioPreferencesContextValue,
@@ -91,20 +92,23 @@ export function useSplitText(text: string, mode: "chars" | "words" = "words"): s
 }
 
 /**
- * Returns pointer handler props and MotionValues for tactile magnetic element pull.
+ * Returns pointer handler props and spring MotionValues for magnetic pull + haptic return.
+ * Velocity is automatically preserved when retargeting mid-flight.
  */
-export function useMagnetic(strength = 0.2) {
+export function useMagnetic(strength = 0.16, maxPullPx = 12) {
   const reduceMotion = useReducedMotion();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const springX = useSpring(x, { stiffness: 320, damping: 24 });
-  const springY = useSpring(y, { stiffness: 320, damping: 24 });
+  const springX = useSpring(x, SPRINGS.snappy);
+  const springY = useSpring(y, SPRINGS.snappy);
 
   const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (reduceMotion || e.pointerType !== "mouse") return;
     const rect = e.currentTarget.getBoundingClientRect();
-    x.set((e.clientX - (rect.left + rect.width / 2)) * strength);
-    y.set((e.clientY - (rect.top + rect.height / 2)) * strength);
+    const dx = Math.max(-maxPullPx, Math.min(maxPullPx, (e.clientX - (rect.left + rect.width / 2)) * strength));
+    const dy = Math.max(-maxPullPx, Math.min(maxPullPx, (e.clientY - (rect.top + rect.height / 2)) * strength));
+    x.set(dx);
+    y.set(dy);
   };
 
   const onPointerLeave = () => {
@@ -113,29 +117,60 @@ export function useMagnetic(strength = 0.2) {
   };
 
   return {
+    enabled: !reduceMotion,
     style: reduceMotion ? undefined : { x: springX, y: springY },
     handlers: { onPointerMove, onPointerLeave },
   };
 }
 
 /**
- * Pointer-driven 3D perspective tilt + glare coordinates backed by MotionValues (0 re-renders).
+ * Shared spring-smoothed pointer depth values (`-1..1` normalized) for layered UI parallax
+ * without triggering React re-renders.
  */
-export function useTilt(intensity = 4) {
+export function usePointerDepth(rangeX = 12, rangeY = 8) {
+  const reduceMotion = useReducedMotion();
+  const normX = useMotionValue(0);
+  const normY = useMotionValue(0);
+
+  const rawX = useTransform(normX, [-1, 1], [-rangeX, rangeX]);
+  const rawY = useTransform(normY, [-1, 1], [-rangeY, rangeY]);
+  const x = useSpring(rawX, SPRINGS.gentle);
+  const y = useSpring(rawY, SPRINGS.gentle);
+
+  const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (reduceMotion || e.pointerType !== "mouse") return;
+    const bounds = e.currentTarget.getBoundingClientRect();
+    normX.set(((e.clientX - bounds.left) / bounds.width) * 2 - 1);
+    normY.set(((e.clientY - bounds.top) / bounds.height) * 2 - 1);
+  };
+
+  const onPointerLeave = () => {
+    normX.set(0);
+    normY.set(0);
+  };
+
+  return {
+    enabled: !reduceMotion,
+    normX,
+    normY,
+    x,
+    y,
+    handlers: { onPointerMove, onPointerLeave },
+  };
+}
+
+/**
+ * Pointer-driven subtle 3D perspective tilt + glare coordinates backed by MotionValues (0 re-renders).
+ */
+export function useTilt(intensity = 3.2) {
   const reduceMotion = useReducedMotion();
   const normX = useMotionValue(0);
   const normY = useMotionValue(0);
   const glareX = useMotionValue(50);
   const glareY = useMotionValue(50);
 
-  const rotateX = useSpring(useTransform(normY, [-1, 1], [intensity, -intensity]), {
-    stiffness: 180,
-    damping: 24,
-  });
-  const rotateY = useSpring(useTransform(normX, [-1, 1], [-intensity, intensity]), {
-    stiffness: 180,
-    damping: 24,
-  });
+  const rotateX = useSpring(useTransform(normY, [-1, 1], [intensity, -intensity]), SPRINGS.smooth);
+  const rotateY = useSpring(useTransform(normX, [-1, 1], [-intensity, intensity]), SPRINGS.smooth);
 
   const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (reduceMotion || e.pointerType !== "mouse") return;

@@ -94,14 +94,14 @@
   --shadow-float: 0 18px 42px -12px rgba(0, 0, 0, 0.62);
   --grain-opacity: 0.036;
 
-  /* Motion Timing & Easing */
-  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
-  --dur-fast: 180ms;
-  --dur-base: 340ms;
-  --dur-slow: 720ms;
-  --dur-cinematic: 960ms;
+  /* Motion Timing & Easing (Single fluid CSS fade curve + spring physics in JS) */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-base: 280ms;
+  --dur-slow: 520ms;
+  --dur-cinematic: 760ms;
 
   /* Radius & Spacing Scale */
   --radius-xs: 4px;
