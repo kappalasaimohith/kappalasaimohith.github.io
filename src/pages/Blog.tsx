@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Clock, Search, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import NavBar from "@/components/NavBar";
@@ -7,8 +7,8 @@ import Footer from "@/components/Footer";
 import BlogCoverArt from "@/components/BlogCoverArt";
 import { allBlogPosts, formatPostDate } from "@/lib/blog";
 import { usePageSeo } from "@/lib/seo";
+import { FLUID_STAGGER, pickSpring, useReducedMotion } from "@/motion";
 import { ClipReveal, RoutePage, RuleDraw, SplitText, TextScramble, ZoomReveal } from "@/components/MotionPrimitives";
-import { EDITORIAL_EASE } from "@/lib/motion";
 
 interface BlogProps {
   onOpenCommand?: () => void;
@@ -19,6 +19,8 @@ const Blog = ({ onOpenCommand }: BlogProps) => {
   const [activeCategory, setActiveCategory] = useState("All");
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const reduceMotion = useReducedMotion();
+  const snappySpring = pickSpring("snappy", reduceMotion);
+  const smoothSpring = pickSpring("smooth", reduceMotion);
 
   usePageSeo({
     title: "Engineering Notes & Blog | Sai Mohith Kappala",
@@ -158,7 +160,7 @@ const Blog = ({ onOpenCommand }: BlogProps) => {
                         <motion.span
                           layoutId="blog-cat-pill"
                           className="archive-filter-pill"
-                          transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                          transition={snappySpring}
                         />
                       )}
                       <span className="filter-label">{cat}</span>
@@ -221,10 +223,14 @@ const Blog = ({ onOpenCommand }: BlogProps) => {
                     <motion.article
                       key={post.slug}
                       layout={!reduceMotion}
-                      initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.96 }}
-                      transition={{ duration: 0.34, delay: idx * 0.04, ease: EDITORIAL_EASE }}
+                      initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.97 }}
+                      whileHover={reduceMotion ? undefined : { y: -3 }}
+                      transition={{
+                        ...smoothSpring,
+                        delay: reduceMotion ? 0 : idx * FLUID_STAGGER.fast,
+                      }}
                       className="blog-card"
                     >
                       <Link

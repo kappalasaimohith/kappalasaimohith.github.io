@@ -1,10 +1,12 @@
-import { useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useRef, useState } from "react";
+import { motion, type PanInfo } from "framer-motion";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Expand, Github } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { projects } from "@/components/data/data";
 import { caseStudies, featuredOrder } from "@/components/data/caseStudies";
 import { usePageSeo } from "@/lib/seo";
+import { FLUID_STAGGER, pickSpring, useReducedMotion } from "@/motion";
+import { FluidAnchor } from "@/components/FluidControls";
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import ProjectCanvas from "@/components/ProjectCanvas";
@@ -14,10 +16,9 @@ import {
   RoutePage,
   SplitText,
   TextScramble,
-  ZoomReveal,
 } from "@/components/MotionPrimitives";
 import BrandMonogram from "@/components/BrandMonogram";
-import { EDITORIAL_EASE } from "@/lib/motion";
+import { navigateWithSharedElement } from "@/lib/motion";
 
 interface ProjectDetailProps {
   onOpenCommand?: () => void;
@@ -27,7 +28,27 @@ const ProjectDetail = ({ onOpenCommand }: ProjectDetailProps) => {
   const { slug } = useParams();
   const detail = slug ? caseStudies[slug] : undefined;
   const reduceMotion = useReducedMotion();
+  const navigate = useNavigate();
+  const plateRef = useRef<HTMLDivElement>(null);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+
+  const gentleSpring = pickSpring("gentle", reduceMotion);
+  const smoothSpring = pickSpring("smooth", reduceMotion);
+
+  const dismissToWorks = (e?: React.MouseEvent) => {
+    e?.preventDefault();
+    if (!slug) {
+      navigate("/#projects");
+      return;
+    }
+    navigateWithSharedElement(navigate, "/#projects", plateRef.current, `project-plate-${slug}`);
+  };
+
+  const handleTouchPullEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (info.offset.y > 90 || info.velocity.y > 420) {
+      dismissToWorks();
+    }
+  };
 
   usePageSeo({
     title: detail ? `${detail.title} | Sai Mohith Kappala` : "Project Not Found | Sai Mohith Kappala",
@@ -73,12 +94,28 @@ const ProjectDetail = ({ onOpenCommand }: ProjectDetailProps) => {
         <NavBar onOpenCommand={onOpenCommand} />
 
         <main id="main-content" className="case-study-page">
-          <div className="section-shell">
+          <motion.div
+            className="section-shell"
+            drag={reduceMotion ? false : "y"}
+            dragConstraints={{ top: 0, bottom: 140 }}
+            dragElastic={{ top: 0, bottom: 0.35 }}
+            dragMomentum={false}
+            onDragEnd={handleTouchPullEnd}
+            style={{ touchAction: "pan-x pan-y" }}
+          >
+            <div className="case-swipe-pill" aria-hidden="true">
+              <span />
+            </div>
             <div className="case-breadcrumb">
-              <Link to="/#projects" className="back-to-works" data-cursor="BACK">
+              <a
+                href="/#projects"
+                onClick={dismissToWorks}
+                className="back-to-works"
+                data-cursor="BACK"
+              >
                 <ArrowLeft size={14} aria-hidden="true" />
                 <span>Back to Selected Works</span>
-              </Link>
+              </a>
               <div className="case-brand-meta">
                 <BrandMonogram variant="mark" className="case-sm-mark" />
                 <TextScramble
@@ -90,13 +127,13 @@ const ProjectDetail = ({ onOpenCommand }: ProjectDetailProps) => {
 
             <motion.header
               className="case-header"
-              initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+              initial={reduceMotion ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, ease: EDITORIAL_EASE }}
+              transition={{ ...gentleSpring, delay: reduceMotion ? 0 : 0.08 }}
             >
               <div className="case-kicker-tag">{detail.yearLabel}</div>
               <h1 className="case-title">
-                <SplitText text={detail.title} mode="words" stagger={0.05} zoom />
+                <SplitText text={detail.title} mode="words" stagger={0.035} />
               </h1>
               <p className="case-overview">{detail.overview}</p>
 
@@ -109,73 +146,76 @@ const ProjectDetail = ({ onOpenCommand }: ProjectDetailProps) => {
 
                 <div className="case-external-links">
                   {project?.demo && (
-                    <a
+                    <FluidAnchor
                       href={project.demo}
                       target="_blank"
                       rel="noreferrer"
                       className="btn-primary"
-                      data-magnetic="0.16"
+                      magnetic={0.14}
                       data-cursor="LIVE"
                     >
                       <span>Open Live Demo</span>
                       <ArrowUpRight size={15} aria-hidden="true" />
-                    </a>
+                    </FluidAnchor>
                   )}
                   {project?.github && (
-                    <a
+                    <FluidAnchor
                       href={project.github}
                       target="_blank"
                       rel="noreferrer"
                       className="btn-secondary"
+                      magnetic={0.1}
                       data-cursor="CODE"
                     >
                       <Github size={15} aria-hidden="true" />
                       <span>View Repository</span>
-                    </a>
+                    </FluidAnchor>
                   )}
                 </div>
               </div>
             </motion.header>
 
-            {/* Cinematic Visual Hero Plate with Parallax & Lightbox Zoom */}
+            {/* Visual Hero Plate supporting shared View Transition + Lightbox Zoom */}
             <section className="case-hero-plate-wrap" aria-label="Case study visual plate">
-              <ZoomReveal mode="zoom-out" grayscaleTransition>
-                <div className="case-hero-plate">
-                  <ParallaxMedia
-                    src={detail.coverImage}
-                    alt={detail.coverAlt}
-                    aspect="21 / 9"
-                    width={1344}
-                    height={756}
-                    zoomScale={1.16}
-                    yRange={28}
-                    priority
-                  />
-                  <div className="case-hero-plate-bar">
-                    <span>ARCHITECTURAL CONCEPT PLATE · {detail.yearLabel}</span>
-                    <button
-                      type="button"
-                      className="canvas-zoom-btn"
-                      onClick={() => setLightboxOpen(true)}
-                      aria-label="Inspect artwork fullscreen"
-                      data-cursor="ZOOM"
-                    >
-                      <Expand size={13} aria-hidden="true" />
-                      <span>Fullscreen Inspect</span>
-                    </button>
-                  </div>
+              <div
+                ref={plateRef}
+                className="case-hero-plate"
+                style={reduceMotion ? undefined : { viewTransitionName: `project-plate-${slug}` }}
+              >
+                <ParallaxMedia
+                  src={detail.coverImage}
+                  alt={detail.coverAlt}
+                  aspect="21 / 9"
+                  width={1344}
+                  height={756}
+                  zoomScale={1.08}
+                  yRange={20}
+                  priority
+                />
+                <div className="case-hero-plate-bar">
+                  <span>ARCHITECTURAL CONCEPT PLATE · {detail.yearLabel}</span>
+                  <button
+                    type="button"
+                    className="canvas-zoom-btn"
+                    onClick={() => setLightboxOpen(true)}
+                    aria-label="Inspect artwork fullscreen"
+                    data-cursor="ZOOM"
+                  >
+                    <Expand size={13} aria-hidden="true" />
+                    <span>Fullscreen Inspect</span>
+                  </button>
                 </div>
-              </ZoomReveal>
+              </div>
             </section>
 
             {/* Interactive Product Preview & Architecture Canvas */}
             <motion.section
               className="case-canvas-section"
               aria-label="Interactive product and architecture preview"
-              initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+              initial={reduceMotion ? false : { opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.75, ease: EDITORIAL_EASE }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={smoothSpring}
             >
               <ProjectCanvas slug={slug} defaultView="product" />
             </motion.section>
@@ -186,10 +226,10 @@ const ProjectDetail = ({ onOpenCommand }: ProjectDetailProps) => {
               <div className="case-two-col">
                 <motion.div
                   className="case-prose-card"
-                  initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+                  initial={reduceMotion ? false : { opacity: 0, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{ duration: 0.6, ease: EDITORIAL_EASE }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={smoothSpring}
                 >
                   <h2>The Problem I Wanted to Solve</h2>
                   <p>{detail.problem}</p>
@@ -199,10 +239,10 @@ const ProjectDetail = ({ onOpenCommand }: ProjectDetailProps) => {
                 </motion.div>
                 <motion.div
                   className="case-prose-card"
-                  initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+                  initial={reduceMotion ? false : { opacity: 0, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{ duration: 0.6, delay: 0.08, ease: EDITORIAL_EASE }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ ...smoothSpring, delay: reduceMotion ? 0 : FLUID_STAGGER.items }}
                 >
                   <h2>How I Engineered It</h2>
                   <p>{detail.solution}</p>
@@ -221,20 +261,20 @@ const ProjectDetail = ({ onOpenCommand }: ProjectDetailProps) => {
               <div className="case-two-col">
                 <motion.div
                   className="case-prose-card"
-                  initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+                  initial={reduceMotion ? false : { opacity: 0, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{ duration: 0.6, ease: EDITORIAL_EASE }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={smoothSpring}
                 >
                   <h2>Difficult Part of Implementation</h2>
                   <p>{detail.hardestChallenge}</p>
                 </motion.div>
                 <motion.div
                   className="case-prose-card"
-                  initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+                  initial={reduceMotion ? false : { opacity: 0, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{ duration: 0.6, delay: 0.08, ease: EDITORIAL_EASE }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ ...smoothSpring, delay: reduceMotion ? 0 : FLUID_STAGGER.items }}
                 >
                   <h2>What Building This Taught Me</h2>
                   <p>{detail.whatILearned}</p>
@@ -250,10 +290,13 @@ const ProjectDetail = ({ onOpenCommand }: ProjectDetailProps) => {
                   <motion.article
                     key={layer.layer}
                     className="case-arch-card"
-                    initial={reduceMotion ? false : { opacity: 0, y: 16, scale: 0.96 }}
+                    initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.97 }}
                     whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.52, delay: idx * 0.07, ease: EDITORIAL_EASE }}
+                    viewport={{ once: true, amount: 0.08 }}
+                    transition={{
+                      ...smoothSpring,
+                      delay: reduceMotion ? 0 : Math.min(idx * FLUID_STAGGER.items, 0.16),
+                    }}
                   >
                     <span className="arch-card-layer">{layer.layer}</span>
                     <h3>{layer.stack}</h3>
@@ -271,10 +314,13 @@ const ProjectDetail = ({ onOpenCommand }: ProjectDetailProps) => {
                   <motion.article
                     key={feature}
                     className="case-feature-item"
-                    initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+                    initial={reduceMotion ? false : { opacity: 0, y: 10 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.45, delay: idx * 0.04, ease: EDITORIAL_EASE }}
+                    viewport={{ once: true, amount: 0.08 }}
+                    transition={{
+                      ...smoothSpring,
+                      delay: reduceMotion ? 0 : Math.min(idx * FLUID_STAGGER.fast, 0.15),
+                    }}
                   >
                     <span>{String(idx + 1).padStart(2, "0")}</span>
                     <p>{feature}</p>
@@ -333,7 +379,7 @@ const ProjectDetail = ({ onOpenCommand }: ProjectDetailProps) => {
                 <strong>{nextItem.title}</strong>
               </Link>
             </nav>
-          </div>
+          </motion.div>
         </main>
 
         <ImageLightbox

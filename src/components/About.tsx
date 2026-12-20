@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
 import { ArrowUpRight, Award, Plus } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { achievements, chessProfile, codingProfiles } from "@/components/data/data";
 import { fetchChessRatingsSafe, readCachedChessRatings } from "@/lib/chess";
 import { ClipReveal, RuleDraw, SplitText, TextScramble, ZoomReveal } from "@/components/MotionPrimitives";
-import { EDITORIAL_EASE } from "@/lib/motion";
+import { FLUID_STAGGER, pickSpring, useReducedMotion } from "@/motion";
 import BrandMonogram from "@/components/BrandMonogram";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -47,6 +47,9 @@ const About = () => {
   const [chessRatings, setChessRatings] = useState(() => readCachedChessRatings().ratings);
   const sectionRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
+  const smoothSpring = pickSpring("smooth", reduceMotion);
+  const gentleSpring = pickSpring("gentle", reduceMotion);
+  const snappySpring = pickSpring("snappy", reduceMotion);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -96,32 +99,31 @@ const About = () => {
 
       gsap.fromTo(
         ".dossier-card",
-        { x: -34, rotateY: 8, transformPerspective: 1100 },
+        { y: 18 },
         {
-          x: 0,
-          rotateY: 0,
+          y: 0,
           ease: "none",
           scrollTrigger: {
             trigger: grid,
-            start: "top 88%",
-            end: "top 34%",
-            scrub: 1,
+            start: "top 92%",
+            end: "top 40%",
+            scrub: true,
           },
         },
       );
 
       gsap.fromTo(
         ".about-narrative-col",
-        { x: 30, opacity: 0.45 },
+        { y: 24, opacity: 0.65 },
         {
-          x: 0,
+          y: 0,
           opacity: 1,
           ease: "none",
           scrollTrigger: {
             trigger: grid,
-            start: "top 88%",
-            end: "top 34%",
-            scrub: 1,
+            start: "top 92%",
+            end: "top 40%",
+            scrub: true,
           },
         },
       );
@@ -233,10 +235,10 @@ const About = () => {
           <div className="about-narrative-col">
             <motion.p
               className="about-lead"
-              initial={reduceMotion ? false : { clipPath: "inset(0 0 100% 0)", y: 18 }}
-              whileInView={{ clipPath: "inset(0 0 0% 0)", y: 0 }}
-              viewport={{ once: true, amount: 0.35 }}
-              transition={{ duration: 0.85, ease: EDITORIAL_EASE }}
+              initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={gentleSpring}
             >
               I like understanding what happens underneath the interface—how containers isolate
               code, how database policies enforce trust, and how real-time state stays consistent
@@ -245,10 +247,10 @@ const About = () => {
 
             <motion.div
               className="about-columns"
-              initial={reduceMotion ? false : { opacity: 0, x: 18 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.72, delay: 0.1, ease: EDITORIAL_EASE }}
+              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ ...gentleSpring, delay: reduceMotion ? 0 : FLUID_STAGGER.items }}
             >
               <p>
                 As a Computer Science graduate from JNTUGV now administering enterprise Windows
@@ -272,10 +274,13 @@ const About = () => {
                 <motion.article
                   key={item.title}
                   className="achievement-card"
-                  initial={reduceMotion ? false : { opacity: 0, y: 16, scale: 0.96 }}
+                  initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.97 }}
                   whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.5, delay: idx * 0.08, ease: EDITORIAL_EASE }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{
+                    ...smoothSpring,
+                    delay: reduceMotion ? 0 : idx * FLUID_STAGGER.fast,
+                  }}
                 >
                   <div className="achievement-top">
                     <span className="achievement-kicker">{item.kicker}</span>
@@ -301,10 +306,13 @@ const About = () => {
                     <motion.div
                       key={pillar.id}
                       className={`pillar-item ${isOpen ? "is-open" : ""}`}
-                      initial={reduceMotion ? false : { clipPath: "inset(0 100% 0 0)" }}
-                      whileInView={{ clipPath: "inset(0 0% 0 0)" }}
-                      viewport={{ once: true, amount: 0.3 }}
-                      transition={{ duration: 0.65, delay: idx * 0.06, ease: EDITORIAL_EASE }}
+                      initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.08 }}
+                      transition={{
+                        ...smoothSpring,
+                        delay: reduceMotion ? 0 : idx * FLUID_STAGGER.fast,
+                      }}
                     >
                       <button
                         type="button"
@@ -318,9 +326,14 @@ const About = () => {
                           <strong>{pillar.title}</strong>
                           <small>{pillar.subtitle}</small>
                         </span>
-                        <span className="pillar-icon" aria-hidden="true">
+                        <motion.span
+                          className="pillar-icon"
+                          animate={reduceMotion ? undefined : { rotate: isOpen ? 45 : 0 }}
+                          transition={snappySpring}
+                          aria-hidden="true"
+                        >
                           <Plus size={16} />
-                        </span>
+                        </motion.span>
                       </button>
 
                       <AnimatePresence initial={false}>
@@ -330,7 +343,7 @@ const About = () => {
                             initial={{ height: 0, opacity: 0 }}
                             animate={{ height: "auto", opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
+                            transition={smoothSpring}
                           >
                             <p>{pillar.detail}</p>
                           </motion.div>

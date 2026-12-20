@@ -70,7 +70,8 @@ export const SplitText = ({
   }
 
   return (
-    <Tag className={`split-text-root ${className}`} aria-label={text}>
+    <Tag className={`split-text-root ${className}`}>
+      <span className="sr-only">{text}</span>
       {tokens.map((token, idx) => {
         const isSpace = token === " ";
         const isItalic =
@@ -195,11 +196,11 @@ export const TextScramble = ({
       ref={ref}
       className={className}
       onMouseEnter={trigger === "hover" ? runScramble : undefined}
-      aria-label={text}
     >
       <span ref={displayRef} aria-hidden="true">
         {text}
       </span>
+      <span className="sr-only">{text}</span>
     </span>
   );
 };
@@ -277,7 +278,6 @@ export const ZoomReveal = ({
   className = "",
   mode = "zoom-out",
   delay = 0,
-  grayscaleTransition = false,
 }: ZoomRevealProps) => {
   const reduceMotion = useReducedMotion();
   const isCompactViewport =
@@ -304,17 +304,15 @@ export const ZoomReveal = ({
         initial={{
           scale: initialScale,
           clipPath: initialClip,
-          opacity: 0.55,
-          filter: grayscaleTransition ? "grayscale(1) contrast(1.06)" : "none",
+          opacity: 0.65,
         }}
         whileInView={{
           scale: 1,
           clipPath: finalClip,
           opacity: 1,
-          filter: grayscaleTransition ? "grayscale(0) contrast(1)" : "none",
         }}
-        viewport={{ once: true, amount: 0.16 }}
-        transition={{ duration: 1.08, delay, ease: EDITORIAL_EASE }}
+        viewport={{ once: true, amount: 0.08 }}
+        transition={pickSpring("gentle", reduceMotion)}
       >
         {children}
       </motion.div>
@@ -502,8 +500,8 @@ export const RuleDraw = ({ className = "section-rule", delay = 0 }: RuleDrawProp
       aria-hidden="true"
       initial={{ scaleX: 0 }}
       whileInView={{ scaleX: 1 }}
-      viewport={{ once: true, amount: 0.5 }}
-      transition={{ duration: 1.05, delay, ease: EDITORIAL_EASE }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ ...pickSpring("gentle", reduceMotion), delay }}
       style={{ transformOrigin: "left center" }}
     />
   );
@@ -542,16 +540,16 @@ export const ClipReveal = ({
       className={className}
       initial={{
         clipPath: initialClip,
-        y: direction === "up" ? 18 : 0,
-        scale: direction === "center" ? 0.96 : 1,
+        y: direction === "up" ? 12 : 0,
+        scale: direction === "center" ? 0.975 : 1,
       }}
       whileInView={{
         clipPath: "inset(0% 0% 0% 0% round 12px)",
         y: 0,
         scale: 1,
       }}
-      viewport={{ once: true, amount: 0.14 }}
-      transition={{ duration: 1.04, delay, ease: EDITORIAL_EASE }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ ...pickSpring("gentle", reduceMotion), delay }}
     >
       {children}
     </motion.div>

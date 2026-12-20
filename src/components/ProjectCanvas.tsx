@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { lazy, Suspense, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowUpRight,
   Expand,
@@ -13,9 +13,16 @@ import {
 } from "lucide-react";
 import { caseStudies } from "@/components/data/caseStudies";
 import { projects } from "@/components/data/data";
+import { pickSpring, usePortfolioPreferences, useReducedMotion } from "@/motion";
 import ImageLightbox from "@/components/ImageLightbox";
 import LiveWebsitePreview from "@/components/LiveWebsitePreview";
-import { EDITORIAL_EASE } from "@/lib/motion";
+
+const RlsBoundaryProbe = lazy(() =>
+  import("@/components/ProjectMiniChallenges").then((m) => ({ default: m.RlsBoundaryProbe })),
+);
+const SandboxIsolationProbe = lazy(() =>
+  import("@/components/ProjectMiniChallenges").then((m) => ({ default: m.SandboxIsolationProbe })),
+);
 
 export type CanvasView = "visual" | "live" | "product" | "architecture";
 
@@ -98,6 +105,9 @@ const ProjectCanvas = ({ slug, defaultView = "visual" }: ProjectCanvasProps) => 
   const [editorMode, setEditorMode] = useState<"split" | "source">("split");
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const reduceMotion = useReducedMotion();
+  const { simpleView } = usePortfolioPreferences();
+  const smoothSpring = pickSpring("smooth", reduceMotion);
+  const snappySpring = pickSpring("snappy", reduceMotion);
 
   const study = caseStudies[slug];
   const project = study ? projects.find((p) => p.title === study.title) : undefined;
@@ -167,10 +177,10 @@ const ProjectCanvas = ({ slug, defaultView = "visual" }: ProjectCanvasProps) => 
             <motion.div
               key="visual"
               className="canvas-visual-pane"
-              initial={reduceMotion ? false : { opacity: 0, scale: 1.05 }}
+              initial={reduceMotion ? false : { opacity: 0, scale: 1.03 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
-              transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
+              transition={smoothSpring}
             >
               <div className="canvas-visual-frame">
                 <img
@@ -227,10 +237,10 @@ const ProjectCanvas = ({ slug, defaultView = "visual" }: ProjectCanvasProps) => 
             <motion.div
               key="live"
               className="canvas-live-pane"
-              initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+              initial={reduceMotion ? false : { opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={snappySpring}
             >
               <LiveWebsitePreview
                 title={study.title}
@@ -245,10 +255,10 @@ const ProjectCanvas = ({ slug, defaultView = "visual" }: ProjectCanvasProps) => 
             <motion.div
               key="architecture"
               className="canvas-arch"
-              initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.98 }}
+              initial={reduceMotion ? false : { opacity: 0, y: 8, scale: 0.985 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-              transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+              transition={smoothSpring}
             >
               <div className="canvas-arch-header">
                 <span>SYSTEM TOPOLOGY</span>
@@ -259,9 +269,9 @@ const ProjectCanvas = ({ slug, defaultView = "visual" }: ProjectCanvasProps) => 
                   <motion.div
                     key={node.layer}
                     className="canvas-arch-node"
-                    initial={reduceMotion ? false : { opacity: 0, x: -10 }}
+                    initial={reduceMotion ? false : { opacity: 0, x: -8 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.06, duration: 0.3, ease: EDITORIAL_EASE }}
+                    transition={{ ...snappySpring, delay: index * 0.04 }}
                   >
                     <div className="arch-node-top">
                       <span className="arch-node-layer">{node.layer}</span>
@@ -338,6 +348,12 @@ const ProjectCanvas = ({ slug, defaultView = "visual" }: ProjectCanvasProps) => 
                     7 supported runtimes: Python, JS, Go, PHP, Rust, C++, Swift
                   </small>
                 </div>
+
+                {!simpleView && (
+                  <Suspense fallback={null}>
+                    <SandboxIsolationProbe testedRuntimesCount={runCount + 1} />
+                  </Suspense>
+                )}
               </div>
             </motion.div>
           ) : slug === "visitor-management" ? (
@@ -388,6 +404,12 @@ const ProjectCanvas = ({ slug, defaultView = "visual" }: ProjectCanvasProps) => 
                   <Sparkles size={13} aria-hidden="true" />
                   <span>{vmsRoles[vmsRole].copilot}</span>
                 </div>
+
+                {!simpleView && (
+                  <Suspense fallback={null}>
+                    <RlsBoundaryProbe />
+                  </Suspense>
+                )}
               </div>
             </motion.div>
           ) : (

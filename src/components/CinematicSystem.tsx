@@ -54,10 +54,11 @@ const CinematicSystem = () => {
 
     if (useLenis) {
       lenis = new Lenis({
-        lerp: 0.082,
-        wheelMultiplier: 0.95,
-        touchMultiplier: 1.4,
+        lerp: 0.14,
+        wheelMultiplier: 1,
+        touchMultiplier: 1.2,
         smoothWheel: true,
+        syncTouch: false,
         anchors: { offset: -78 },
       });
 
@@ -77,7 +78,7 @@ const CinematicSystem = () => {
       if (lenis) {
         lenis.scrollTo(target, {
           offset: typeof target === "number" ? 0 : offset,
-          duration: 1.15,
+          duration: 0.82,
           easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         });
         return;

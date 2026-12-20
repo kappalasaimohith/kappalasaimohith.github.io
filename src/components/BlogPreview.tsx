@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Clock } from "lucide-react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
@@ -14,17 +14,18 @@ import {
   TiltSpotlight,
   ZoomReveal,
 } from "@/components/MotionPrimitives";
-import { EDITORIAL_EASE } from "@/lib/motion";
+import { FLUID_STAGGER, pickSpring, useReducedMotion } from "@/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const BlogPreview = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
+  const smoothSpring = pickSpring("smooth", reduceMotion);
   const featured = allBlogPosts.find((p) => p.featured) ?? allBlogPosts[0];
   const secondary = allBlogPosts.filter((p) => p.slug !== featured?.slug).slice(0, 3);
 
-  // Scroll-scrubbed lens aperture expansion & staggered secondary drift
+  // Scroll-scrubbed gentle lens framing & staggered secondary arrival
   useEffect(() => {
     if (reduceMotion) return;
     const mm = gsap.matchMedia();
@@ -34,46 +35,16 @@ const BlogPreview = () => {
       if (!grid) return;
 
       gsap.fromTo(
-        ".featured-cover-shell .blog-cover-art",
-        { clipPath: "inset(12% 10% 12% 10% round 8px)" },
-        {
-          clipPath: "inset(0% 0% 0% 0% round 0px)",
-          ease: "none",
-          scrollTrigger: {
-            trigger: grid,
-            start: "top 88%",
-            end: "top 34%",
-            scrub: 1,
-          },
-        },
-      );
-
-      gsap.fromTo(
         ".featured-cover-shell .cover-svg",
-        { scale: 1.14 },
+        { scale: 1.06 },
         {
           scale: 1,
           ease: "none",
           scrollTrigger: {
             trigger: grid,
-            start: "top 88%",
-            end: "top 34%",
-            scrub: 1,
-          },
-        },
-      );
-
-      gsap.fromTo(
-        ".blog-secondary-list > div",
-        { x: (idx: number) => 28 + idx * 14 },
-        {
-          x: 0,
-          ease: "none",
-          scrollTrigger: {
-            trigger: grid,
-            start: "top 88%",
-            end: "top 34%",
-            scrub: 1,
+            start: "top 92%",
+            end: "top 40%",
+            scrub: true,
           },
         },
       );
@@ -161,10 +132,14 @@ const BlogPreview = () => {
             {secondary.map((post, idx) => (
               <motion.div
                 key={post.slug}
-                initial={reduceMotion ? false : { clipPath: "inset(0 100% 0 0)" }}
-                whileInView={{ clipPath: "inset(0 0% 0 0)" }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.65, delay: idx * 0.08, ease: EDITORIAL_EASE }}
+                initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                whileHover={reduceMotion ? undefined : { x: 4 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{
+                  ...smoothSpring,
+                  delay: reduceMotion ? 0 : idx * FLUID_STAGGER.items,
+                }}
               >
                 <Link
                   to={`/blog/${post.slug}`}

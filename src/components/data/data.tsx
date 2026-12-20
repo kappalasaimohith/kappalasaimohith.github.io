@@ -179,7 +179,7 @@ export const projects = [
       "Designed for seamless user experience with efficient execution feedback.",
     ],
     tech: ["Next.js", "Node.js", "CodeMirror", "Docker"],
-    github: "https://github.com/kappalasaimohith/online_compiler_frontend",
+    github: "https://github.com/kappalasaimohith/online_compiler",
     demo: "https://online-compiler-frontend-phi.vercel.app/",
     embeddable: true,
   },

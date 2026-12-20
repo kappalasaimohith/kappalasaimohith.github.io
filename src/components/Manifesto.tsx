@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
@@ -9,13 +9,14 @@ import {
   TextScramble,
   ZoomReveal,
 } from "@/components/MotionPrimitives";
-import { EDITORIAL_EASE } from "@/lib/motion";
+import { pickSpring, useReducedMotion } from "@/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const Manifesto = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
+  const gentleSpring = pickSpring("gentle", reduceMotion);
 
   useEffect(() => {
     if (reduceMotion) return;
@@ -24,16 +25,16 @@ const Manifesto = () => {
     mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
       gsap.fromTo(
         ".manifesto-visual-col",
-        { scale: 0.9, rotateZ: -1.6 },
+        { scale: 0.96, y: 16 },
         {
           scale: 1,
-          rotateZ: 0,
+          y: 0,
           ease: "none",
           scrollTrigger: {
             trigger: sectionRef.current,
-            start: "top 85%",
-            end: "center 45%",
-            scrub: 1.1,
+            start: "top 90%",
+            end: "center 48%",
+            scrub: true,
           },
         },
       );
@@ -61,10 +62,10 @@ const Manifesto = () => {
 
             <motion.div
               className="manifesto-pillars-strip"
-              initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+              initial={reduceMotion ? false : { opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.35 }}
-              transition={{ duration: 0.72, ease: EDITORIAL_EASE }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={gentleSpring}
             >
               <div>
                 <span>ALGORITHMS</span>
@@ -90,8 +91,8 @@ const Manifesto = () => {
                   aspect="4 / 5"
                   width={1024}
                   height={1024}
-                  zoomScale={1.16}
-                  yRange={22}
+                  zoomScale={1.08}
+                  yRange={18}
                 />
                 <div className="manifesto-plate-meta">
                   <span>CRAFT PLATE / SM-00</span>

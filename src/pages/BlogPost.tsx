@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
 import {
   ArrowLeft,
   ArrowRight,
@@ -20,9 +18,12 @@ import MarkdownRenderer from "@/components/MarkdownRenderer";
 import { allBlogPosts, formatPostDate, getBlogPostBySlug } from "@/lib/blog";
 import { AUTHOR_NAME, SITE_ORIGIN, usePageSeo } from "@/lib/seo";
 import { featuredOrder } from "@/components/data/caseStudies";
+import { pickSpring, useReducedMotion } from "@/motion";
 import { ClipReveal, RoutePage, SplitText, TextScramble, ZoomReveal } from "@/components/MotionPrimitives";
 import { smoothScrollTo } from "@/lib/motion";
 import BrandMonogram from "@/components/BrandMonogram";
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface BlogPostProps {
   onOpenCommand?: () => void;
@@ -33,9 +34,11 @@ const BlogPost = ({ onOpenCommand }: BlogPostProps) => {
   const post = slug ? getBlogPostBySlug(slug) : undefined;
   const articleRef = useRef<HTMLElement>(null);
   const progressPctRef = useRef<HTMLSpanElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
   const [activeHeading, setActiveHeading] = useState<string>("");
   const [copiedLink, setCopiedLink] = useState(false);
   const reduceMotion = useReducedMotion();
+  const snappySpring = pickSpring("snappy", reduceMotion);
 
   usePageSeo({
     title: post ? `${post.title} | Sai Mohith Kappala` : "Article Not Found | Sai Mohith Kappala",
@@ -57,6 +60,9 @@ const BlogPost = ({ onOpenCommand }: BlogPostProps) => {
       end: "bottom 65%",
       onUpdate: (self) => {
         const pct = Math.round(self.progress * 100);
+        if (progressBarRef.current) {
+          progressBarRef.current.style.transform = `scaleX(${Math.max(0.02, self.progress)})`;
+        }
         if (pct !== lastPct) {
           lastPct = pct;
           if (progressPctRef.current) {
@@ -247,6 +253,13 @@ const BlogPost = ({ onOpenCommand }: BlogPostProps) => {
                     <span>ON THIS PAGE</span>
                     <span ref={progressPctRef} className="toc-progress">0%</span>
                   </div>
+                  <div className="toc-progress-rail" aria-hidden="true">
+                    <div
+                      ref={progressBarRef}
+                      className="toc-progress-fill"
+                      style={{ transform: "scaleX(0.02)" }}
+                    />
+                  </div>
                   <nav className="toc-nav">
                     {post.toc.map((item) => {
                       const isCurrent = activeHeading === item.id;
@@ -264,7 +277,7 @@ const BlogPost = ({ onOpenCommand }: BlogPostProps) => {
                             <motion.span
                               layoutId="toc-active-indicator"
                               className="toc-active-indicator"
-                              transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                              transition={snappySpring}
                             />
                           )}
                           <span>{item.text}</span>

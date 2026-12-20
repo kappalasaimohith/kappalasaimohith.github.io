@@ -91,3 +91,52 @@ export function smoothScrollTo(target: string | number, offset = -78) {
     }),
   );
 }
+
+/**
+ * Navigates between routes with View Transitions API shared-element morphing
+ * when supported and motion is allowed. Automatically strips temporary names on settle.
+ */
+export function navigateWithSharedElement(
+  navigate: (to: string) => void,
+  to: string,
+  sourceEl?: HTMLElement | null,
+  transitionName?: string,
+) {
+  if (typeof window === "undefined") {
+    navigate(to);
+    return;
+  }
+
+  const reducedMotion =
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    document.documentElement.dataset.reduceMotion === "true";
+
+  const doc = document as Document & {
+    startViewTransition?: (cb: () => void | Promise<void>) => { finished: Promise<void> };
+  };
+
+  if (reducedMotion || !doc.startViewTransition) {
+    navigate(to);
+    return;
+  }
+
+  if (sourceEl && transitionName) {
+    sourceEl.style.viewTransitionName = transitionName;
+  }
+
+  const vt = doc.startViewTransition(() => {
+    navigate(to);
+  });
+
+  vt.finished
+    .finally(() => {
+      if (sourceEl) {
+        sourceEl.style.viewTransitionName = "";
+      }
+    })
+    .catch(() => {
+      if (sourceEl) {
+        sourceEl.style.viewTransitionName = "";
+      }
+    });
+}

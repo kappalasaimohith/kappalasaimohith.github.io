@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, GraduationCap, MapPin } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { education, experiences } from "@/components/data/data";
 import { RuleDraw, SplitText, TextScramble } from "@/components/MotionPrimitives";
-import { EDITORIAL_EASE } from "@/lib/motion";
+import { FLUID_STAGGER, pickSpring, useReducedMotion } from "@/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -13,6 +13,9 @@ const Experience = () => {
   const [selected, setSelected] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
+  const smoothSpring = pickSpring("smooth", reduceMotion);
+  const gentleSpring = pickSpring("gentle", reduceMotion);
+  const snappySpring = pickSpring("snappy", reduceMotion);
   const current = experiences[selected];
 
   // Sequential vertical timeline choreography (distinct spine draw + stepped entrance)
@@ -72,10 +75,10 @@ const Experience = () => {
           </h2>
           <motion.p
             className="experience-aside"
-            initial={reduceMotion ? false : { clipPath: "inset(0 0 100% 0)" }}
-            whileInView={{ clipPath: "inset(0 0 0% 0)" }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.72, ease: EDITORIAL_EASE }}
+            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={gentleSpring}
           >
             ASE (Windows Administrator) at Tata Consultancy Services, preceded by engineering
             internships in local LLM inference &amp; AI pipelines and full-stack recruitment systems—grounded
@@ -89,7 +92,7 @@ const Experience = () => {
               <motion.div
                 className="timeline-fill"
                 animate={{ scaleY: (selected + 1) / experiences.length }}
-                transition={{ duration: 0.45, ease: EDITORIAL_EASE }}
+                transition={smoothSpring}
               />
             </div>
 
@@ -105,10 +108,14 @@ const Experience = () => {
                   aria-controls="exp-detail-panel"
                   tabIndex={isSelected ? 0 : -1}
                   className={`timeline-item ${isSelected ? "is-active" : ""}`}
-                  initial={reduceMotion ? false : { x: -20, opacity: 0 }}
+                  initial={reduceMotion ? false : { x: -12, opacity: 0 }}
                   whileInView={{ x: 0, opacity: 1 }}
-                  viewport={{ once: true, amount: 0.3 }}
-                  transition={{ duration: 0.55, delay: index * 0.1, ease: EDITORIAL_EASE }}
+                  whileTap={reduceMotion ? undefined : { scale: 0.985 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{
+                    ...smoothSpring,
+                    delay: reduceMotion ? 0 : index * FLUID_STAGGER.fast,
+                  }}
                   onClick={() => setSelected(index)}
                   onKeyDown={(e) => {
                     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
@@ -135,7 +142,7 @@ const Experience = () => {
             })}
           </div>
 
-          <div className="experience-stage" style={{ perspective: "1000px" }}>
+          <div className="experience-stage">
             <AnimatePresence mode="wait">
               <motion.article
                 key={current.jobTitle}
@@ -143,18 +150,10 @@ const Experience = () => {
                 role="tabpanel"
                 aria-labelledby={`exp-tab-${selected}`}
                 className="experience-panel"
-                initial={
-                  reduceMotion
-                    ? false
-                    : { opacity: 0, rotateY: 5, x: 18 }
-                }
-                animate={{ opacity: 1, rotateY: 0, x: 0 }}
-                exit={
-                  reduceMotion
-                    ? { opacity: 0 }
-                    : { opacity: 0, rotateY: -5, x: -16 }
-                }
-                transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
+                initial={reduceMotion ? false : { opacity: 0, x: 10, scale: 0.988 }}
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                exit={{ opacity: 0, transition: { duration: 0.14 } }}
+                transition={smoothSpring}
               >
                 <div className="panel-header-row">
                   <span className="panel-badge">ROLE 0{selected + 1}</span>
@@ -170,9 +169,12 @@ const Experience = () => {
                   {current.description.map((bullet, bIdx) => (
                     <motion.li
                       key={bullet}
-                      initial={reduceMotion ? false : { opacity: 0, x: 10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.08 + bIdx * 0.05, duration: 0.32 }}
+                      initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{
+                        ...snappySpring,
+                        delay: reduceMotion ? 0 : bIdx * FLUID_STAGGER.fast,
+                      }}
                     >
                       <span className="contribution-dot" aria-hidden="true" />
                       <span>{bullet}</span>
@@ -208,10 +210,13 @@ const Experience = () => {
               <motion.article
                 key={edu.institution}
                 className="education-card"
-                initial={reduceMotion ? false : { opacity: 0, y: 18, scale: 0.96 }}
+                initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.97 }}
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.52, delay: idx * 0.08, ease: EDITORIAL_EASE }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{
+                  ...smoothSpring,
+                  delay: reduceMotion ? 0 : idx * FLUID_STAGGER.items,
+                }}
               >
                 <div className="edu-top-row">
                   <span className="edu-period">{edu.duration}</span>

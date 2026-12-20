@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Grid3X3, Network } from "lucide-react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
@@ -7,7 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { projects, skillCategories } from "@/components/data/data";
 import { featuredOrder } from "@/components/data/caseStudies";
 import { RuleDraw, SplitText, TextScramble } from "@/components/MotionPrimitives";
-import { EDITORIAL_EASE } from "@/lib/motion";
+import { FLUID_STAGGER, pickSpring, useReducedMotion } from "@/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -70,8 +70,11 @@ const Skills = () => {
   const [hoveredGraphTech, setHoveredGraphTech] = useState<string | null>("React");
   const sectionRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
+  const smoothSpring = pickSpring("smooth", reduceMotion);
+  const snappySpring = pickSpring("snappy", reduceMotion);
+  const gentleSpring = pickSpring("gentle", reduceMotion);
 
-  // Diagonal fragment convergence driven by scroll
+  // Restrained diagonal convergence driven by scroll
   useEffect(() => {
     if (reduceMotion) return;
     const mm = gsap.matchMedia();
@@ -82,24 +85,23 @@ const Skills = () => {
 
       gsap.fromTo(
         ".skills-domains",
-        { x: -30, y: 16, rotateY: -6, transformPerspective: 1000 },
+        { x: -16, y: 10 },
         {
           x: 0,
           y: 0,
-          rotateY: 0,
           ease: "none",
           scrollTrigger: {
             trigger: matrix,
-            start: "top 88%",
-            end: "top 34%",
-            scrub: 1,
+            start: "top 92%",
+            end: "top 40%",
+            scrub: true,
           },
         },
       );
 
       gsap.fromTo(
         ".skills-panel",
-        { x: 30, y: 26, scale: 0.96 },
+        { x: 16, y: 14, scale: 0.98 },
         {
           x: 0,
           y: 0,
@@ -107,9 +109,9 @@ const Skills = () => {
           ease: "none",
           scrollTrigger: {
             trigger: matrix,
-            start: "top 88%",
-            end: "top 34%",
-            scrub: 1,
+            start: "top 92%",
+            end: "top 40%",
+            scrub: true,
           },
         },
       );
@@ -160,10 +162,10 @@ const Skills = () => {
           <div className="skills-header-right">
             <motion.p
               className="skills-aside"
-              initial={reduceMotion ? false : { clipPath: "inset(0 0 100% 0)" }}
-              whileInView={{ clipPath: "inset(0 0 0% 0)" }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 0.72, ease: EDITORIAL_EASE }}
+              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={gentleSpring}
             >
               Inspect technologies by domain or switch to the Relationship Graph to trace live
               connections between tools and shipped systems.
@@ -177,6 +179,13 @@ const Skills = () => {
                 aria-pressed={viewMode === "matrix"}
                 data-cursor="MATRIX"
               >
+                {viewMode === "matrix" && (
+                  <motion.span
+                    layoutId="skills-view-pill"
+                    className="skills-mode-pill"
+                    transition={snappySpring}
+                  />
+                )}
                 <Grid3X3 size={13} aria-hidden="true" />
                 <span>Domain Matrix</span>
               </button>
@@ -187,6 +196,13 @@ const Skills = () => {
                 aria-pressed={viewMode === "graph"}
                 data-cursor="GRAPH"
               >
+                {viewMode === "graph" && (
+                  <motion.span
+                    layoutId="skills-view-pill"
+                    className="skills-mode-pill"
+                    transition={snappySpring}
+                  />
+                )}
                 <Network size={13} aria-hidden="true" />
                 <span>Relationship Graph</span>
               </button>
@@ -199,10 +215,10 @@ const Skills = () => {
             <motion.div
               key="matrix"
               className="skills-matrix"
-              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+              initial={reduceMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
-              transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
+              exit={{ opacity: 0, transition: { duration: 0.14 } }}
+              transition={smoothSpring}
             >
               <div className="skills-domains" role="tablist" aria-label="Technical domains">
                 {skillCategories.map((category, index) => {
@@ -237,7 +253,7 @@ const Skills = () => {
                         <motion.span
                           layoutId="active-domain-indicator"
                           className="domain-active-bar"
-                          transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                          transition={snappySpring}
                         />
                       )}
                       <span className="domain-num">0{index + 1}</span>
@@ -270,11 +286,10 @@ const Skills = () => {
                   <motion.div
                     key={activeCategory.category}
                     className="skills-tile-grid"
-                    style={{ perspective: "900px" }}
                     initial={reduceMotion ? false : { opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.18 }}
+                    transition={snappySpring}
                   >
                     {activeCategory.skills.map((skill, idx) => {
                       const isSelected = selectedSkill === skill;
@@ -284,18 +299,14 @@ const Skills = () => {
                           type="button"
                           className={`skill-tile ${isSelected ? "is-selected" : ""}`}
                           onClick={() => setSelectedSkill(isSelected ? null : skill)}
-                          initial={
-                            reduceMotion
-                              ? false
-                              : { opacity: 0, scale: 0.9, rotateX: -14 }
-                          }
-                          animate={{ opacity: 1, scale: 1, rotateX: 0 }}
+                          initial={reduceMotion ? false : { opacity: 0, scale: 0.96, y: 6 }}
+                          animate={{ opacity: 1, scale: 1, y: 0 }}
                           transition={{
-                            duration: 0.34,
-                            delay: idx * 0.03,
-                            ease: EDITORIAL_EASE,
+                            ...snappySpring,
+                            delay: reduceMotion ? 0 : Math.min(idx * 0.02, 0.16),
                           }}
-                          whileHover={reduceMotion ? undefined : { y: -3 }}
+                          whileHover={reduceMotion ? undefined : { y: -2 }}
+                          whileTap={reduceMotion ? undefined : { scale: 0.97 }}
                           data-cursor="TRACE"
                         >
                           <span className="skill-tile-idx">
@@ -376,10 +387,10 @@ const Skills = () => {
             <motion.div
               key="graph"
               className="skills-graph-shell"
-              initial={reduceMotion ? false : { opacity: 0, scale: 0.97 }}
+              initial={reduceMotion ? false : { opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
+              exit={{ opacity: 0, transition: { duration: 0.14 } }}
+              transition={smoothSpring}
             >
               <div className="skills-graph-meta">
                 <span>INTERACTIVE DEPENDENCY MAP · CLICK OR HOVER A TECHNOLOGY</span>
@@ -432,7 +443,7 @@ const Skills = () => {
                           strokeOpacity={isActive ? 0.95 : 0.4}
                           initial={reduceMotion ? false : { pathLength: 0 }}
                           animate={{ pathLength: 1 }}
-                          transition={{ duration: 0.65, ease: EDITORIAL_EASE }}
+                          transition={gentleSpring}
                         />
                       );
                     });
